@@ -484,12 +484,26 @@ class _CheckoutPageState extends State<CheckoutPage> {
             TextFormField(
               controller: _mobileController,
               keyboardType: TextInputType.phone,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(10),
+              ],
               decoration: const InputDecoration(
                 labelText: 'Mobile Number',
+                hintText: '04XXXXXXXX',
+                errorMaxLines: 2,
                 border: OutlineInputBorder(),
                 filled: true,
                 fillColor: Colors.white,
               ),
+              validator: (value) {
+                final mobile = value?.trim() ?? '';
+                if (mobile.isEmpty) return null;
+                if (!RegExp(r'^04\d{8}$').hasMatch(mobile)) {
+                  return 'Mobile number must start with 04 and be 10 digits';
+                }
+                return null;
+              },
             ),
             const SizedBox(height: 16),
 
@@ -507,6 +521,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
             // Landline Number
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   flex: 1,
@@ -553,8 +568,13 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   child: TextFormField(
                     controller: _landlineController,
                     keyboardType: TextInputType.phone,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(8),
+                    ],
                     decoration: const InputDecoration(
                       labelText: 'Landline Number',
+                      errorMaxLines: 2,
                       border: OutlineInputBorder(),
                       filled: true,
                       fillColor: Colors.white,
@@ -564,6 +584,14 @@ class _CheckoutPageState extends State<CheckoutPage> {
                         vertical: 12,
                       ),
                     ),
+                    validator: (value) {
+                      final landline = value?.trim() ?? '';
+                      if (landline.isEmpty) return null;
+                      if (!RegExp(r'^\d{8}$').hasMatch(landline)) {
+                        return 'Landline number must be 8 digits';
+                      }
+                      return null;
+                    },
                   ),
                 ),
               ],
@@ -626,6 +654,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
             // State and Post Code
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   flex: 1,
@@ -663,23 +692,25 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   flex: 1,
                   child: TextFormField(
                     controller: _postCodeController,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(4),
+                    ],
                     decoration: const InputDecoration(
                       labelText: 'Post Code*',
+                      errorMaxLines: 2,
                       border: OutlineInputBorder(),
                       filled: true,
                       fillColor: Colors.white,
                     ),
                     validator: (value) {
-                      if (value == null || value.isEmpty) {
+                      final postcode = value?.trim() ?? '';
+                      if (postcode.isEmpty) {
                         return 'Please enter post code';
                       }
-                      final postcodeStr = value.trim();
-                      if (postcodeStr.length != 4) {
-                        return 'Post code must be 4 digits';
-                      }
-                      final postcode = int.tryParse(postcodeStr);
-                      if (postcode == null) {
-                        return 'Please enter a valid postcode (numbers only)';
+                      if (!RegExp(r'^\d{2,4}$').hasMatch(postcode)) {
+                        return 'Post code must be 2 to 4 digits';
                       }
                       return null;
                     },
@@ -828,8 +859,19 @@ class _CheckoutPageState extends State<CheckoutPage> {
         onPressed: _isSubmitting
             ? null
             : () async {
-                // Validate form
-                if (_formKey.currentState!.validate()) {
+                final isFormValid = _formKey.currentState!.validate();
+
+                if (_mobileController.text.trim().isEmpty &&
+                    _landlineController.text.trim().isEmpty) {
+                  Fluttertoast.showToast(
+                    msg:
+                        'Either the mobile number or the landline number is mandatory',
+                    toastLength: Toast.LENGTH_LONG,
+                  );
+                  return;
+                }
+
+                if (isFormValid) {
                   if (_shippingMethod == 'Pickup' &&
                       _selectedPickupLocationId == null) {
                     Fluttertoast.showToast(
