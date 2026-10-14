@@ -509,6 +509,9 @@ class LatestProduct {
   final int showPrice;
   final int showAddToCart;
   final String? onSaleLine;
+  final int specialProduct;
+
+  bool get isSpecialProduct => specialProduct == 1;
 
   LatestProduct({
     required this.id,
@@ -534,6 +537,7 @@ class LatestProduct {
     this.showPrice = 1,
     this.showAddToCart = 1,
     this.onSaleLine,
+    this.specialProduct = 0,
   });
 
   factory LatestProduct.fromJson(Map<String, dynamic> json) {
@@ -585,6 +589,9 @@ class LatestProduct {
           ? json['show_add_to_cart'] as int
           : int.tryParse(json['show_add_to_cart']?.toString() ?? '') ?? 1,
       onSaleLine: json['onsale_line']?.toString(),
+      specialProduct: json['special_product'] == true
+          ? 1
+          : int.tryParse(json['special_product']?.toString() ?? '') ?? 0,
     );
   }
 
@@ -613,6 +620,7 @@ class LatestProduct {
       'show_price': showPrice,
       'show_add_to_cart': showAddToCart,
       'onsale_line': onSaleLine,
+      'special_product': specialProduct,
     };
   }
 }

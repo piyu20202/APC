@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../services/analytics_service.dart';
 import '../../../services/user_role_service.dart';
 import 'signup_new.dart';
 
@@ -883,6 +884,7 @@ class _TraderUpgradeFlowState extends State<TraderUpgradeFlow> {
     try {
       // Set user as trader after successful registration
       await UserRoleService.setAsTrader();
+      AnalyticsService.logSignUp('trade_application');
       if (!mounted) return;
 
       // Show success dialog

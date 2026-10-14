@@ -75,7 +75,8 @@ class ProductCardMapper {
 
     final previousPrice = product.previousPrice;
     final price = product.price;
-    final onSale = previousPrice > 0 && previousPrice > price;
+    final onSale =
+        !product.isSpecialProduct && previousPrice > 0 && previousPrice > price;
 
     return {
       'id': product.id,
@@ -93,6 +94,7 @@ class ProductCardMapper {
       'originalPrice': previousPrice.toString(),
       'onSale': onSale,
       'onsale_line': product.onSaleLine,
+      'special_product': product.specialProduct,
       'display_features': parseFeatures(rawFeatures),
       'display_feature_colors': parseColors(rawColors),
       'out_of_stock': product.outOfStock,

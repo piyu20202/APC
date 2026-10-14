@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:apcproject/services/analytics_service.dart';
 import 'package:apcproject/services/storage_service.dart';
 import 'package:apcproject/providers/auth_provider.dart';
 import 'package:apcproject/data/services/payment_service.dart';
@@ -1744,6 +1745,27 @@ class _PaymentPageState extends State<PaymentPage> {
         checkoutData?['create_account']?.toString() == '1';
     // Guest without password/account: stay logged out and exit after success.
     final guestNoAccount = !loggedIn && !createAccount;
+
+    final transactionId =
+        (response['order']?['order_number'] ?? _orderNumber)?.toString();
+    if (transactionId != null && transactionId.isNotEmpty) {
+      AnalyticsService.logPurchase(
+        transactionId: transactionId,
+        value: _totalWithGst ?? AnalyticsService.cartValue(_oldCart),
+        tax: _gstAmount,
+        shipping: _shippingCost,
+        coupon: _isCouponApplied ? _couponCode : null,
+        paymentMethod: method,
+        customerType: _isTradeUser
+            ? 'trade'
+            : guestNoAccount
+            ? 'guest'
+            : createAccount
+            ? 'guest_account_created'
+            : 'retail',
+        items: AnalyticsService.itemsFromCart(_oldCart),
+      );
+    }
 
     if (!mounted) return;
 

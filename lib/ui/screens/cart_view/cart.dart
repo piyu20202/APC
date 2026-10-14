@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:apcproject/data/services/cart_service.dart';
+import 'package:apcproject/services/analytics_service.dart';
 import 'package:apcproject/services/storage_service.dart';
 import 'package:apcproject/services/navigation_service.dart';
 import 'package:flutter/material.dart';
@@ -365,12 +366,14 @@ class _CartPageState extends State<CartPage> {
         }
       }
 
+      final removedForAnalytics = <Map<String, dynamic>>[];
       setState(() {
         // Remove items in reverse order to maintain correct indices
         indicesToRemove.sort((a, b) => b.compareTo(a));
         for (final idx in indicesToRemove) {
           if (idx < cartItems.length) {
             final removedItem = cartItems[idx];
+            removedForAnalytics.add(removedItem);
             final removedId = removedItem['itemId'] as String?;
             final removedProductId = (removedItem['productId'] as num?)
                 ?.toInt();
@@ -397,6 +400,17 @@ class _CartPageState extends State<CartPage> {
       // Persist removal of all keys
       for (final key in keysToRemove) {
         await _persistCartSnapshot(cartKeyToRemove: key);
+      }
+
+      for (final removed in removedForAnalytics) {
+        AnalyticsService.logRemoveFromCart(
+          AnalyticsService.item(
+            id: removed['productId'] ?? removed['itemId'],
+            name: removed['name']?.toString(),
+            price: removed['price'],
+            quantity: removed['quantity'],
+          ),
+        );
       }
 
       if (mounted) {
@@ -815,6 +829,11 @@ class _CartPageState extends State<CartPage> {
       // NavigationService.instance.refreshCartItems() already triggers a reload
       // which will see the empty cart data in storage.
       // Clearing it here manually causes a UI flicker before navigation.
+
+      AnalyticsService.logBeginCheckout(
+        value: AnalyticsService.cartValue(response['cart']),
+        items: AnalyticsService.itemsFromCart(response['cart']),
+      );
 
       if (!mounted) return;
       Navigator.pushNamed(context, '/checkout');

@@ -187,6 +187,18 @@ workflows:
           flutter build ipa --release \
             --dart-define=APP_ENV=prod \
             --export-options-plist=ios/ExportOptions.plist
+      - name: Upload dSYMs to Firebase Crashlytics
+        script: |
+          UPLOAD_SYMBOLS="ios/Pods/FirebaseCrashlytics/upload-symbols"
+          if [ ! -f "$UPLOAD_SYMBOLS" ]; then
+            echo "Warning: upload-symbols not found, skipping dSYM upload."
+            exit 0
+          fi
+          find build/ios/archive -name "*.dSYM" -print0 | while IFS= read -r -d '' dsym; do
+            echo "Uploading $dsym"
+            "$UPLOAD_SYMBOLS" -gsp ios/Runner/GoogleService-Info.plist -p ios "$dsym" \
+              || echo "Warning: failed to upload $dsym"
+          done
     artifacts:
       - build/ios/ipa/*.ipa
     publishing:

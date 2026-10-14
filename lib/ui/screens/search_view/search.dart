@@ -3,6 +3,7 @@ import 'dart:async';
 import '../widget/listing_product_card.dart';
 import '../../../data/repositories/homepage_repository.dart';
 import '../../../core/utils/logger.dart';
+import '../../../services/analytics_service.dart';
 import '../../../services/navigation_service.dart';
 import '../drawer_view/drawer.dart';
 
@@ -188,6 +189,7 @@ class _SearchScreenState extends State<SearchScreen> {
           'price': product.price,
           'previous_price': product.previousPrice,
           'onSale':
+              !product.isSpecialProduct &&
               product.previousPrice > 0 &&
               product.previousPrice > product.price,
           'out_of_stock': product.outOfStock,
@@ -196,9 +198,17 @@ class _SearchScreenState extends State<SearchScreen> {
           'show_price': product.showPrice,
           'show_add_to_cart': product.showAddToCart,
           'onsale_line': product.onSaleLine,
+          'special_product': product.specialProduct,
           'display_features': transformedFeatures,
         };
       }).toList();
+
+      if (page == 1 && query.trim().length >= 3) {
+        AnalyticsService.logSearch(
+          query.trim(),
+          resultsCount: mappedResults.length,
+        );
+      }
 
       setState(() {
         _searchResults = mappedResults;

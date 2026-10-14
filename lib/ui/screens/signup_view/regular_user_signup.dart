@@ -4,6 +4,7 @@ import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../core/utils/logger.dart';
+import '../../../services/analytics_service.dart';
 
 class RegularUserSignup extends StatefulWidget {
   const RegularUserSignup({super.key});
@@ -48,6 +49,7 @@ class _RegularUserSignupState extends State<RegularUserSignup> {
 
       if (mounted) {
         if (success) {
+          AnalyticsService.logSignUp('email');
           // Success - 200 response
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -104,6 +106,7 @@ class _RegularUserSignupState extends State<RegularUserSignup> {
 
         if (mounted) {
           if (success) {
+            AnalyticsService.logSignUp('facebook');
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 content: Text('Account created successfully!'),
@@ -201,6 +204,7 @@ class _RegularUserSignupState extends State<RegularUserSignup> {
 
       if (mounted) {
         if (success) {
+          AnalyticsService.logSignUp('google');
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Account created successfully!'),

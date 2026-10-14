@@ -13,6 +13,7 @@ import '../../../data/services/product_service.dart';
 import '../../../data/services/settings_service.dart';
 import '../../../data/services/cart_service.dart';
 import '../../../data/services/cart_payload_builder.dart';
+import '../../../services/analytics_service.dart';
 import '../../../services/navigation_service.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../../../data/models/product_details_model.dart';
@@ -564,6 +565,15 @@ class _DetailViewState extends State<DetailView> {
     try {
       final detailResponse = await _productService.getProductDetails(
         widget.productId,
+      );
+      final viewed = detailResponse.product;
+      AnalyticsService.logViewItem(
+        AnalyticsService.item(
+          id: viewed.id,
+          name: viewed.name,
+          price: viewed.price,
+          specialProduct: viewed.isSpecialProduct,
+        ),
       );
       setState(() {
         _product = detailResponse.product;
@@ -1229,11 +1239,19 @@ class _DetailViewState extends State<DetailView> {
                               if (!_isTradeUser)
                                 Padding(
                                   padding: const EdgeInsets.only(right: 8.0),
-                                  child: const Text(
-                                    'Your Price:',
+                                  child: Text(
+                                    _product?.isSpecialProduct == true
+                                        ? 'Special Price:'
+                                        : 'Your Price:',
                                     style: TextStyle(
                                       fontSize: 12,
-                                      color: Colors.black87,
+                                      fontWeight:
+                                          _product?.isSpecialProduct == true
+                                          ? FontWeight.w600
+                                          : FontWeight.normal,
+                                      color: _product?.isSpecialProduct == true
+                                          ? Colors.red[700]
+                                          : Colors.black87,
                                     ),
                                   ),
                                 ),
@@ -1259,11 +1277,21 @@ class _DetailViewState extends State<DetailView> {
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         Text(
-                                          'Trade Price',
+                                          _product?.isSpecialProduct == true
+                                              ? 'Special Price'
+                                              : 'Trade Price',
                                           style: TextStyle(
                                             fontSize: 12,
-                                            fontWeight: FontWeight.w500,
-                                            color: Colors.grey[700],
+                                            fontWeight:
+                                                _product?.isSpecialProduct ==
+                                                    true
+                                                ? FontWeight.w600
+                                                : FontWeight.w500,
+                                            color:
+                                                _product?.isSpecialProduct ==
+                                                    true
+                                                ? Colors.red[700]
+                                                : Colors.grey[700],
                                             height: 1.1,
                                           ),
                                         ),
@@ -1590,6 +1618,7 @@ class _DetailViewState extends State<DetailView> {
   String? _detailSaleLabel() {
     final product = _product;
     if (product == null) return null;
+    if (product.isSpecialProduct) return null;
     if (product.previousPrice <= 0 ||
         product.price >= product.previousPrice) {
       return null;
@@ -2029,9 +2058,17 @@ class _DetailViewState extends State<DetailView> {
             const SizedBox(height: 8),
             Row(
               children: [
-                const Text(
-                  'Kit Price: ',
-                  style: TextStyle(fontSize: 14, color: Colors.black),
+                Text(
+                  _product!.isSpecialProduct ? 'Special Price: ' : 'Kit Price: ',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: _product!.isSpecialProduct
+                        ? FontWeight.w600
+                        : FontWeight.normal,
+                    color: _product!.isSpecialProduct
+                        ? Colors.red[700]
+                        : Colors.black,
+                  ),
                 ),
                 Text(
                   '\$${_product!.price.toStringAsFixed(2)}',
@@ -2041,7 +2078,8 @@ class _DetailViewState extends State<DetailView> {
                     color: Colors.black,
                   ),
                 ),
-                if (_product!.previousPrice > 0) ...[
+                if (!_product!.isSpecialProduct &&
+                    _product!.previousPrice > 0) ...[
                   const SizedBox(width: 6),
                   Text(
                     '\$${_product!.previousPrice.toStringAsFixed(2)}',
@@ -3637,6 +3675,17 @@ class _DetailViewState extends State<DetailView> {
       );
       NavigationService.instance.refreshCartCount();
       NavigationService.instance.refreshCartItems();
+
+      AnalyticsService.logAddToCart(
+        AnalyticsService.item(
+          id: payload['id'],
+          name: _product?.name,
+          price: payload['unit_price'],
+          quantity: payload['qty'],
+          specialProduct: _product?.isSpecialProduct ?? false,
+        ),
+        value: double.tryParse('${payload['final_price']}'),
+      );
 
       if (!mounted) return;
       if (mounted) {

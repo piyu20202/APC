@@ -3,6 +3,7 @@ import '../data/repositories/auth_repository.dart';
 import '../data/models/user_model.dart';
 import '../core/exceptions/api_exception.dart';
 import '../core/utils/logger.dart';
+import '../services/analytics_service.dart';
 import '../../services/storage_service.dart';
 import '../data/services/payment_config_service.dart';
 
@@ -153,6 +154,7 @@ class AuthProvider extends ChangeNotifier {
       _currentUser = null;
       _errorMessage = null;
       await StorageService.clearAllData(); // Clear login + settings + cart + etc
+      AnalyticsService.refreshUserType();
       notifyListeners();
     }
   }

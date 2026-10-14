@@ -105,6 +105,9 @@ class ProductDetailsModel {
   final int? showPrice;
   final int? showAddToCart;
   final String? onSaleLine;
+  final int specialProduct;
+
+  bool get isSpecialProduct => specialProduct == 1;
 
   ProductDetailsModel({
     required this.id,
@@ -213,6 +216,7 @@ class ProductDetailsModel {
     this.showPrice,
     this.showAddToCart,
     this.onSaleLine,
+    this.specialProduct = 0,
   });
 
   factory ProductDetailsModel.fromJson(Map<String, dynamic> json) {
@@ -364,6 +368,9 @@ class ProductDetailsModel {
           ? null
           : parseInt(json['show_add_to_cart']),
       onSaleLine: json['onsale_line']?.toString(),
+      specialProduct: json['special_product'] == true
+          ? 1
+          : parseInt(json['special_product']),
     );
   }
 
@@ -475,6 +482,7 @@ class ProductDetailsModel {
       'show_price': showPrice,
       'show_add_to_cart': showAddToCart,
       'onsale_line': onSaleLine,
+      'special_product': specialProduct,
     };
   }
 }

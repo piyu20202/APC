@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "743770274147",
+    "project_id": "automotionplus-app",
+    "storage_bucket": "automotionplus-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:743770274147:android:60466927d6cb39178d7b56",
+        "android_client_info": {
+          "package_name": "com.apc.automotionplus"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBuEMMGd1RUfPpeX3fXozrf2wCIS-OfL2s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

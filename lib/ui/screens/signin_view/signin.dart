@@ -6,6 +6,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import '../../../providers/auth_provider.dart';
 import '../forgotpassword_view/forgotpassword.dart';
 import '../../../data/services/settings_service.dart';
+import '../../../services/analytics_service.dart';
 import '../../../services/storage_service.dart';
 import '../../../core/constants/app_messages.dart';
 import '../../../core/utils/logger.dart';
@@ -44,6 +45,7 @@ class _SigninScreenState extends State<SigninScreen> {
           // Ensure settings are cached before entering the app so every
           // tab (Home, Contact Us, etc.) sees populated data immediately —
           // no-op if already cached.
+          AnalyticsService.logLogin('email');
           await _ensureSettingsCached();
           if (!mounted) return;
 
@@ -91,6 +93,7 @@ class _SigninScreenState extends State<SigninScreen> {
       if (mounted) setState(() => _isGuestLoading = false);
     }
     if (!mounted) return;
+    AnalyticsService.logContinueAsGuest();
     Navigator.pushReplacementNamed(context, '/main');
   }
 
@@ -165,6 +168,7 @@ class _SigninScreenState extends State<SigninScreen> {
 
         if (mounted) {
           if (success) {
+            AnalyticsService.logLogin('facebook');
             // Check if settings already exist (first time login check)
             final existingSettings = await StorageService.getSettings();
             if (!mounted) return;
@@ -293,6 +297,7 @@ class _SigninScreenState extends State<SigninScreen> {
 
       if (mounted) {
         if (success) {
+          AnalyticsService.logLogin('google');
           // Check if settings already exist (first time login check)
           final existingSettings = await StorageService.getSettings();
           if (!mounted) return;

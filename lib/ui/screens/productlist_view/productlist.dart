@@ -3,6 +3,7 @@ import '../widget/listing_product_card.dart';
 import '../../../data/services/homepage_service.dart';
 import '../../../data/models/homepage_model.dart';
 import '../../../core/utils/logger.dart';
+import '../../../services/analytics_service.dart';
 import '../../../core/network/network_checker.dart';
 import '../widget/app_state_view.dart';
 
@@ -45,6 +46,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
   int _lastPage = 1;
   final ScrollController _scrollController = ScrollController();
   bool _isLoading = true;
+  bool _listViewLogged = false;
   String? _errorMessage;
   SortOption _selectedSort = SortOption.popular;
   bool _isGridView = true;
@@ -175,6 +177,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
     try {
       final int effectivePerPage = widget.perPage ?? 40;
       print('📦 Listing perPage: $effectivePerPage (page: $page)');
+      var usedDummyProducts = false;
 
       if (widget.categorySlug != null && widget.categoryType != null) {
         Logger.info(
@@ -249,13 +252,17 @@ class _ProductListScreenState extends State<ProductListScreen> {
             'image': p.thumbnail,
             'thumbnail': p.thumbnail,
             'category': widget.title ?? '',
-            'onSale': p.previousPrice > 0 && p.previousPrice > p.price,
+            'onSale':
+                !p.isSpecialProduct &&
+                p.previousPrice > 0 &&
+                p.previousPrice > p.price,
             'show_freight_cost_icon': p.showFreightCostIcon,
             'show_free_shipping_icon': p.showFreeShippingIcon,
             'show_price': p.showPrice,
             'show_add_to_cart': p.showAddToCart,
             'out_of_stock': p.outOfStock,
             'onsale_line': p.onSaleLine,
+            'special_product': p.specialProduct,
             'display_features': displayFeaturesList, // Passed to listing cards
             'display_feature_colors':
                 displayColorsList, // Per-feature background colors
@@ -337,13 +344,17 @@ class _ProductListScreenState extends State<ProductListScreen> {
             'image': p.thumbnail,
             'thumbnail': p.thumbnail,
             'category': widget.title ?? '',
-            'onSale': p.previousPrice > 0 && p.previousPrice > p.price,
+            'onSale':
+                !p.isSpecialProduct &&
+                p.previousPrice > 0 &&
+                p.previousPrice > p.price,
             'show_freight_cost_icon': p.showFreightCostIcon,
             'show_free_shipping_icon': p.showFreeShippingIcon,
             'show_price': p.showPrice,
             'show_add_to_cart': p.showAddToCart,
             'out_of_stock': p.outOfStock,
             'onsale_line': p.onSaleLine,
+            'special_product': p.specialProduct,
             'display_features': displayFeaturesList,
             'display_feature_colors':
                 displayColorsList, // Per-feature background colors
@@ -354,8 +365,19 @@ class _ProductListScreenState extends State<ProductListScreen> {
           '📦 Listing grid products received: ${products.length} | perPage: $effectivePerPage | Page: $_currentPage/$_lastPage',
         );
       } else {
+        usedDummyProducts = true;
         products = List.from(_dummyProducts);
         Logger.info('Using dummy products: ${products.length}');
+      }
+
+      if (!_listViewLogged && !usedDummyProducts && products.isNotEmpty) {
+        _listViewLogged = true;
+        AnalyticsService.logViewItemList(
+          listName: widget.title ?? 'Products',
+          items: products
+              .map((p) => AnalyticsService.itemFromMap(p))
+              .toList(),
+        );
       }
 
       _originalProducts = List.from(products);

@@ -5,6 +5,7 @@ import '../detail_view/detail_view.dart';
 import '../../../data/services/product_service.dart';
 import '../../../data/services/cart_service.dart';
 import '../../../data/services/cart_payload_builder.dart';
+import '../../../services/analytics_service.dart';
 import '../../../services/storage_service.dart';
 import '../../../services/navigation_service.dart';
 import '../../../services/user_role_service.dart';
@@ -549,6 +550,16 @@ class _ListingProductCardState extends State<ListingProductCard> {
         response,
         listingProduct: widget.product,
       );
+      AnalyticsService.logAddToCart(
+        AnalyticsService.item(
+          id: productId,
+          name: detailResponse.product.name,
+          price: payload['unit_price'],
+          quantity: 1,
+          specialProduct: detailResponse.product.isSpecialProduct,
+        ),
+        value: double.tryParse('${payload['final_price']}'),
+      );
       if (!context.mounted) return;
       NavigationService.instance.refreshCartCount();
       NavigationService.instance.refreshCartItems();
@@ -1069,6 +1080,16 @@ class _ProductListCardState extends State<ProductListCard> {
         response,
         listingProduct: widget.product,
       );
+      AnalyticsService.logAddToCart(
+        AnalyticsService.item(
+          id: productId,
+          name: detailResponse.product.name,
+          price: payload['unit_price'],
+          quantity: 1,
+          specialProduct: detailResponse.product.isSpecialProduct,
+        ),
+        value: double.tryParse('${payload['final_price']}'),
+      );
       if (!context.mounted) return;
       NavigationService.instance.refreshCartCount();
       NavigationService.instance.refreshCartItems();
@@ -1137,7 +1158,14 @@ Widget _buildSaleTopBannerLabel(String text, {double fontSize = 11}) {
   );
 }
 
+bool _isSpecialProduct(Map<String, dynamic> product) {
+  final v = product['special_product'];
+  if (v is bool) return v;
+  return v?.toString().trim() == '1';
+}
+
 bool _hasStrikePrice(Map<String, dynamic> product) {
+  if (_isSpecialProduct(product)) return false;
   final prev = _readNum(product['previous_price'] ?? product['originalPrice']);
   final price = _readNum(product['price'] ?? product['currentPrice']);
   return prev > 0 && prev > price;
@@ -1297,7 +1325,9 @@ Widget _buildPriceText(Map<String, dynamic> product, bool isTradeUser) {
     color: Colors.black,
   );
 
-  if (!isTradeUser) {
+  final isSpecial = _isSpecialProduct(product);
+
+  if (!isTradeUser && !isSpecial) {
     return Text(
       formatted,
       style: priceStyle,
@@ -1311,11 +1341,13 @@ Widget _buildPriceText(Map<String, dynamic> product, bool isTradeUser) {
     mainAxisSize: MainAxisSize.min,
     children: [
       Text(
-        'Trade Price',
+        isSpecial ? 'Special Price' : 'Trade Price',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: TextStyle(
           fontSize: 10,
-          fontWeight: FontWeight.w500,
-          color: Colors.grey[700],
+          fontWeight: isSpecial ? FontWeight.w600 : FontWeight.w500,
+          color: isSpecial ? Colors.red[700] : Colors.grey[700],
           height: 1.1,
         ),
       ),

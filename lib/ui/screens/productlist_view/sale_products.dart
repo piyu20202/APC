@@ -3,6 +3,7 @@ import '../../../data/repositories/homepage_repository.dart';
 import '../../../data/models/homepage_model.dart';
 import '../widget/listing_product_card.dart';
 import '../../../core/utils/logger.dart';
+import '../../../services/analytics_service.dart';
 
 enum SortOption { popular, lowestPrice, highestPrice, latest, oldest }
 
@@ -36,6 +37,20 @@ class _SaleProductsScreenState extends State<SaleProductsScreen> {
     try {
       Logger.info('Loading sale products...');
       final items = await _repository.getSaleProducts();
+      AnalyticsService.logViewItemList(
+        listName: 'Sale',
+        items: items
+            .map(
+              (p) => AnalyticsService.item(
+                id: p.id,
+                name: p.name,
+                price: p.price,
+                listName: 'Sale',
+                specialProduct: p.isSpecialProduct,
+              ),
+            )
+            .toList(),
+      );
       setState(() {
         _products = items;
         _originalProducts = List.from(items);
@@ -222,8 +237,12 @@ class _SaleProductsScreenState extends State<SaleProductsScreen> {
           'originalPrice': p.previousPrice.toString(),
           'description':
               p.shortDescription ?? 'On sale — limited time offer.',
-          'onSale': p.previousPrice > 0 && p.previousPrice > p.price,
+          'onSale':
+              !p.isSpecialProduct &&
+              p.previousPrice > 0 &&
+              p.previousPrice > p.price,
           'onsale_line': p.onSaleLine,
+          'special_product': p.specialProduct,
           'out_of_stock': p.outOfStock,
           'show_freight_cost_icon': p.showFreightCostIcon,
           'show_free_shipping_icon': p.showFreeShippingIcon,
@@ -252,8 +271,12 @@ class _SaleProductsScreenState extends State<SaleProductsScreen> {
           'originalPrice': p.previousPrice.toString(),
           'description':
               p.shortDescription ?? 'On sale — limited time offer.',
-          'onSale': p.previousPrice > 0 && p.previousPrice > p.price,
+          'onSale':
+              !p.isSpecialProduct &&
+              p.previousPrice > 0 &&
+              p.previousPrice > p.price,
           'onsale_line': p.onSaleLine,
+          'special_product': p.specialProduct,
           'out_of_stock': p.outOfStock,
           'show_freight_cost_icon': p.showFreightCostIcon,
           'show_free_shipping_icon': p.showFreeShippingIcon,

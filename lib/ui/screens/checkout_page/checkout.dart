@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:apcproject/services/analytics_service.dart';
 import 'package:apcproject/services/storage_service.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../data/models/user_model.dart';
@@ -920,6 +921,12 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
                     // Clear any stale order data before creating a new one on the payment page
                     await StorageService.clearOrderData();
+
+                    AnalyticsService.logAddShippingInfo(
+                      shippingTier: _shippingMethod == 'Pickup'
+                          ? 'pickup'
+                          : 'ship_to_address',
+                    );
 
                     // Navigate directly to the Payment page
                     if (mounted) {
