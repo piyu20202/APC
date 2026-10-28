@@ -570,6 +570,7 @@ class _DetailViewState extends State<DetailView> {
       AnalyticsService.logViewItem(
         AnalyticsService.item(
           id: viewed.id,
+          sku: viewed.sku,
           name: viewed.name,
           price: viewed.price,
           specialProduct: viewed.isSpecialProduct,
@@ -3679,6 +3680,7 @@ class _DetailViewState extends State<DetailView> {
       AnalyticsService.logAddToCart(
         AnalyticsService.item(
           id: payload['id'],
+          sku: _product?.sku,
           name: _product?.name,
           price: payload['unit_price'],
           quantity: payload['qty'],

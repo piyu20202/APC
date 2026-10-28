@@ -553,6 +553,7 @@ class _ListingProductCardState extends State<ListingProductCard> {
       AnalyticsService.logAddToCart(
         AnalyticsService.item(
           id: productId,
+          sku: detailResponse.product.sku,
           name: detailResponse.product.name,
           price: payload['unit_price'],
           quantity: 1,
@@ -1083,6 +1084,7 @@ class _ProductListCardState extends State<ProductListCard> {
       AnalyticsService.logAddToCart(
         AnalyticsService.item(
           id: productId,
+          sku: detailResponse.product.sku,
           name: detailResponse.product.name,
           price: payload['unit_price'],
           quantity: 1,

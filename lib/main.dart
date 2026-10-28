@@ -25,16 +25,20 @@ void main() async {
 
   await Firebase.initializeApp();
   await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
-    !kDebugMode,
+    AnalyticsService.collectionEnabled,
   );
   await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(
     AnalyticsService.collectionEnabled,
   );
   AnalyticsService.refreshUserType();
 
-  FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
+  FlutterError.onError = (details) {
+    FlutterError.presentError(details);
+    FirebaseCrashlytics.instance.recordFlutterError(details);
+  };
   PlatformDispatcher.instance.onError = (error, stack) {
-    FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+    debugPrint('Uncaught async error: $error\n$stack');
+    FirebaseCrashlytics.instance.recordError(error, stack);
     return true;
   };
 

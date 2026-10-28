@@ -11,7 +11,7 @@ class AnalyticsService {
   AnalyticsService._();
 
   /// Set to true locally to send debug-build events to Firebase DebugView.
-  static const bool _enableInDebug = false;
+  static const bool _enableInDebug = true;
 
   static bool get collectionEnabled => !kDebugMode || _enableInDebug;
 
@@ -34,14 +34,24 @@ class AnalyticsService {
         0;
   }
 
+  /// GA4 discards parameter values longer than 100 characters.
+  static String? _clip(String? v) {
+    if (v == null) return null;
+    final s = v.trim();
+    if (s.isEmpty) return null;
+    return s.length > 100 ? s.substring(0, 100) : s;
+  }
+
   static int _toInt(dynamic v, {int fallback = 1}) {
     if (v == null) return fallback;
     if (v is num) return v.toInt();
     return int.tryParse(v.toString()) ?? fallback;
   }
 
+  /// Builds a GA4 item. [item_id] = SKU (falls back to [id]); [item_name] = name.
   static AnalyticsEventItem item({
     required dynamic id,
+    String? sku,
     String? name,
     dynamic price,
     dynamic quantity,
@@ -49,14 +59,24 @@ class AnalyticsService {
     String? listName,
     bool specialProduct = false,
   }) {
+    final clippedSku = _clip(sku);
+    final productId = id?.toString().trim();
+    final itemId = clippedSku ??
+        ((productId != null && productId.isNotEmpty) ? productId : null);
+
+    final params = <String, Object>{
+      if (productId != null && productId.isNotEmpty) 'product_id': productId,
+      if (specialProduct) 'special_product': 1,
+    };
+
     return AnalyticsEventItem(
-      itemId: '$id',
-      itemName: (name == null || name.isEmpty) ? null : name,
+      itemId: itemId,
+      itemName: _clip(name),
       price: price == null ? null : _toDouble(price),
       quantity: quantity == null ? null : _toInt(quantity),
-      itemCategory: (category == null || category.isEmpty) ? null : category,
-      itemListName: (listName == null || listName.isEmpty) ? null : listName,
-      parameters: specialProduct ? {'special_product': 1} : null,
+      itemCategory: _clip(category),
+      itemListName: _clip(listName),
+      parameters: params.isEmpty ? null : params,
     );
   }
 
@@ -69,6 +89,7 @@ class AnalyticsService {
     final special = product['special_product'];
     return item(
       id: product['id'],
+      sku: product['sku']?.toString(),
       name: product['name']?.toString(),
       price: product['price'] ?? product['currentPrice'],
       quantity: quantity,
@@ -90,6 +111,7 @@ class AnalyticsService {
       items.add(
         item(
           id: product['id'] ?? value['item_id'] ?? entry.key,
+          sku: product['sku']?.toString(),
           name: product['name']?.toString(),
           price: value['price'],
           quantity: value['qty'],
@@ -144,6 +166,7 @@ class AnalyticsService {
 
   static Future<void> logSearch(String term, {required int resultsCount}) =>
       _safe(() async {
+        term = _clip(term) ?? '';
         await _analytics.logSearch(
           searchTerm: term,
           parameters: {'results_count': resultsCount},
@@ -161,7 +184,7 @@ class AnalyticsService {
     required List<AnalyticsEventItem> items,
   }) => _safe(
     () => _analytics.logViewItemList(
-      itemListName: listName,
+      itemListName: _clip(listName),
       items: items.take(50).toList(),
     ),
   );

@@ -43,6 +43,7 @@ class _SaleProductsScreenState extends State<SaleProductsScreen> {
             .map(
               (p) => AnalyticsService.item(
                 id: p.id,
+                sku: p.sku,
                 name: p.name,
                 price: p.price,
                 listName: 'Sale',

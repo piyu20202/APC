@@ -406,6 +406,7 @@ class _CartPageState extends State<CartPage> {
         AnalyticsService.logRemoveFromCart(
           AnalyticsService.item(
             id: removed['productId'] ?? removed['itemId'],
+            sku: removed['sku']?.toString(),
             name: removed['name']?.toString(),
             price: removed['price'],
             quantity: removed['quantity'],
