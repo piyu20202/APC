@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Automotion Plus – Master Assessment, Flutter Architecture &amp; Growth Roadmap</title>
+<style>
+  :root {
+    --primary: #151D51;
+    --primary-2: #24306F;
+    --accent: #C62828;
+    --bg: #F5F7FB;
+    --card: #FFFFFF;
+    --text: #1A1F2E;
+    --muted: #5A6577;
+    --border: #E2E6EF;
+    --ok: #1B7F4E;
+    --ok-bg: #E6F4EA;
+    --warn: #B86E00;
+    --warn-bg: #FFF3E0;
+    --crit: #B3261E;
+    --crit-bg: #FCE8E6;
+    --info: #1A56A8;
+    --info-bg: #E8F0FE;
+    --verify: #5E35B1;
+    --verify-bg: #EDE7F6;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
+    color: #fff;
+    padding: 48px 24px 40px;
+  }
+  header .wrap, .container, footer .wrap { max-width: 1080px; margin: 0 auto; }
+  header h1 { margin: 0 0 10px; font-size: 2rem; font-weight: 700; letter-spacing: -0.02em; }
+  header p { margin: 6px 0 0; opacity: .92; max-width: 820px; font-size: 1.05rem; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .badge {
+    display: inline-block;
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.28);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: .82rem;
+  }
+  .container { padding: 28px 20px 64px; }
+  .toc {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 8px rgba(21,29,81,.05);
+  }
+  .toc h2 { margin: 0 0 12px; color: var(--primary); font-size: 1.15rem; }
+  .toc ol { margin: 0; padding-left: 1.25rem; columns: 2; column-gap: 2rem; }
+  .toc a { color: var(--info); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  @media (max-width: 720px) { .toc ol { columns: 1; } header h1 { font-size: 1.55rem; } }
+  section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 26px 28px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(21,29,81,.05);
+  }
+  h2 {
+    margin: 0 0 14px;
+    color: var(--primary);
+    font-size: 1.32rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .num {
+    background: var(--primary);
+    color: #fff;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .92rem;
+    flex-shrink: 0;
+  }
+  h3 { color: var(--primary); margin: 20px 0 8px; font-size: 1.05rem; }
+  h4 { margin: 0 0 6px; color: var(--primary); font-size: 1rem; }
+  p, li { color: var(--text); }
+  .muted { color: var(--muted); font-size: .95rem; }
+  ul, ol { padding-left: 1.2rem; margin: 8px 0; }
+  li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 4px; font-size: .93rem; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: #EEF1F8; color: var(--primary); font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; }
+  tr:last-child td { border-bottom: none; }
+  code, .path {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: .86em;
+    background: #EEF1F8;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .tag {
+    display: inline-block;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 4px;
+    margin-right: 4px;
+    white-space: nowrap;
+  }
+  .tag-crit { background: var(--crit-bg); color: var(--crit); }
+  .tag-high { background: var(--warn-bg); color: var(--warn); }
+  .tag-med { background: var(--info-bg); color: var(--info); }
+  .tag-ok { background: var(--ok-bg); color: var(--ok); }
+  .tag-ver { background: var(--verify-bg); color: var(--verify); }
+  .tag-conf { background: var(--ok-bg); color: var(--ok); }
+  .tag-rec { background: #E3F2FD; color: #1565C0; }
+  .callout {
+    background: #EEF1F8;
+    border-left: 4px solid var(--primary);
+    padding: 14px 16px;
+    border-radius: 6px;
+    margin: 14px 0 0;
+  }
+  .note {
+    background: #FFF8E1;
+    border-left: 4px solid #FFB300;
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin-top: 14px;
+    font-size: .95rem;
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+  .card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    background: #FAFBFE;
+  }
+  .card p { margin: 0; font-size: .92rem; color: var(--muted); }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 720px) { .compare { grid-template-columns: 1fr; } }
+  .col-v1 { border-top: 3px solid var(--accent); }
+  .col-v2 { border-top: 3px solid var(--ok); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; font-size: .93rem; }
+  @media (max-width: 720px) { .two { grid-template-columns: 1fr; } }
+  .two > div { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .feature {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin: 14px 0;
+    background: #FAFBFE;
+  }
+  .feature-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .example {
+    background: #F3EFFF;
+    border-left: 4px solid #6A1B9A;
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin: 8px 0;
+    font-size: .93rem;
+  }
+  .pill {
+    display: inline-block;
+    background: var(--ok-bg);
+    color: var(--ok);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: .85rem;
+    margin: 3px 4px 3px 0;
+  }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 14px; font-size: .88rem; color: var(--muted); }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: .88rem;
+    padding: 8px 20px 40px;
+  }
+  pre, .diagram {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: .78rem;
+    line-height: 1.45;
+    background: #0f1424;
+    color: #d6dcef;
+    padding: 14px 16px;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin: 12px 0;
+    white-space: pre;
+  }
+  .diagram .dim { color: #8ea0d4; }
+  @media print {
+    body { background: #fff; }
+    section, .toc, .feature, .card { box-shadow: none; break-inside: avoid; }
+    header { break-after: avoid; }
+    pre, .diagram { background: #f4f4f4; color: #222; white-space: pre-wrap; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>Automotion Plus Mobile App</h1>
+    <p>
+      Technical assessment and growth roadmap: verified gaps, recommended Flutter mobile architecture,
+      mobile-first API strategy, UI/UX engineering practices, Phase 2 features, and practical AI.
+    </p>
+    <p style="opacity:.85;font-size:.95rem;margin-top:10px;">
+      Prepared as Product Management + Senior Flutter / Mobile Architecture review ·
+      Combined from the Cursor codebase audit, the Claude strategy documents and the Gemini architecture synthesis,
+      checked against current Flutter practice · 31 October 2026
+    </p>
+    <div class="meta-row">
+      <span class="badge">App: apcproject 2.0.8+45</span>
+      <span class="badge">Package: com.apc.automotionplus</span>
+      <span class="badge">Flutter ecommerce · AU</span>
+      <span class="badge">No source code changes in this deliverable</span>
+      <span class="badge">Master edition · 31 Oct 2026</span>
+      <span class="badge">Reviewed: PM · Backend · Mobile · QA</span>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <nav class="toc" aria-label="Table of contents">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#exec">Executive summary</a></li>
+      <li><a href="#today">What the app does today</a></li>
+      <li><a href="#gaps">Gaps and risks (verified)</a></li>
+      <li><a href="#improve">What we can improve</a></li>
+      <li><a href="#cx">Customer experience opportunities</a></li>
+      <li><a href="#ai">AI features — user &amp; client benefits</a></li>
+      <li><a href="#asis-arch">As-is mobile architecture (codebase)</a></li>
+      <li><a href="#clean-arch">Clean Architecture target</a></li>
+      <li><a href="#tech-stack">Recommended Flutter ecommerce stack</a></li>
+      <li><a href="#state">State management strategy</a></li>
+      <li><a href="#mobile-api">Mobile API / BFF — slim payloads</a></li>
+      <li><a href="#payment-arch">Payment technical architecture</a></li>
+      <li><a href="#backend-req">Backend and API engineering requirements</a></li>
+      <li><a href="#ui-ux">Mobile UI/UX engineering</a></li>
+      <li><a href="#mobile-std">Mobile engineering standards (Flutter)</a></li>
+      <li><a href="#perf-qa">Performance budgets and QA strategy</a></li>
+      <li><a href="#migration">Incremental migration plan</a></li>
+      <li><a href="#pm-eng">PM + engineering alignment</a></li>
+      <li><a href="#arch">V1 vs target summary</a></li>
+      <li><a href="#delivery">Delivery options</a></li>
+      <li><a href="#priorities">Initial priorities</a></li>
+      <li><a href="#roadmap">Roadmap, release gates and ownership</a></li>
+      <li><a href="#metrics">How we measure success</a></li>
+      <li><a href="#risks">Risks and dependencies</a></li>
+      <li><a href="#questions">Questions for the client</a></li>
+      <li><a href="#next">Recommended next steps</a></li>
+      <li><a href="#source-map">How this report was built (source map)</a></li>
+      <li><a href="#references">References</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <section id="exec">
+    <h2><span class="num">1</span> Executive summary</h2>
+    <p>
+      The Automotion Plus Flutter app is a <strong>working production storefront</strong>.
+      Customers can browse kits and products, configure upgrades and add-ons, check out as guest or registered user,
+      pay with card (CyberSource), Google Pay, Apple Pay or PayPal, view orders, access installation manuals,
+      and use retail or trade paths. Firebase Analytics and Crashlytics are already wired.
+    </p>
+    <p>
+      The app was delivered by adapting <strong>website APIs and business flows</strong> for mobile.
+      That was the right decision for go-live. The same approach now creates structural limits:
+      heavy payloads, business rules inside very large screens, weak automated testing,
+      and payment / session security patterns that should be hardened before the product scales further.
+    </p>
+    <p>
+      <strong>Joint PM + engineering diagnosis:</strong> V1 succeeded at go-live by porting website APIs.
+      The mobile client now acts as a <em>rules engine + payment orchestrator + full payload parser</em>.
+      Product risk shows up as wrong-kit orders and checkout friction; engineering risk as 4k-line screens and no test net.
+      The fix is not “change framework” — it is <strong>server-owned commerce truth</strong>, <strong>slim mobile contracts</strong>,
+      and <strong>feature-based Clean Architecture</strong> on Flutter, delivered incrementally (hybrid path).
+    </p>
+    <div class="callout">
+      <strong>Recommendation:</strong> Keep V1 live and generating orders.
+      Apply <strong>security and payment-safety quick wins</strong> immediately, including rotating any payment credential that has shipped inside an app build.
+      Deliver high-ROI growth features (push, deep links, reorder) on the current app where practical.
+      Treat a fuller Version 2 / mobile-first API programme as a <strong>data-driven option</strong>
+      (hybrid path recommended), not a mandatory big-bang rewrite.
+      Introduce AI only where it reduces support cost or wrong-kit purchases — with strict safety guardrails for gate/opener products.
+    </div>
+    <div class="note">
+      <strong>Version 2 status:</strong> a Version 2 start next year is under discussion but is <strong>not confirmed</strong>.
+      Everything in this report works whether or not V2 goes ahead. Phase 2 and AI features are a menu: each one is marked
+      for the current app or V2, and the client chooses the route.
+    </div>
+    <h3>At a glance</h3>
+    <p class="muted">Reviewed from four roles: senior product manager, senior backend engineer, senior Flutter developer, and senior performance / QA engineer.</p>
+    <div class="grid">
+      <div class="card"><h4>Top findings</h4>
+        <ul style="margin:6px 0 0;">
+          <li>Payment credentials and tokens are held on the device (confirmed); old app builds keep them until rotated.</li>
+          <li>No order / payment idempotency (to validate): duplicate or orphan orders are possible.</li>
+          <li>The app acts as a pricing and rules engine over website-shaped payloads and full-cart echoes.</li>
+          <li>Almost no automated tests, with 4,000-line payment and product screens.</li>
+          <li>Store build targets and the Flutter version are not tracked.</li>
+        </ul></div>
+      <div class="card"><h4>Next 30 days</h4>
+        <ul style="margin:6px 0 0;">
+          <li>P0 security fixes and credential rotation.</li>
+          <li>Pay-button guard now; server idempotency designed with backend.</li>
+          <li>Confirm store targets; record and upgrade Flutter.</li>
+          <li>Baseline measurements and the 2–3 day audit.</li>
+          <li>Freeze Phase 2A scope: push, deep links, reorder.</li>
+        </ul></div>
+      <div class="card"><h4>Decisions needed</h4>
+        <ul style="margin:6px 0 0;">
+          <li>Delivery route: current app, Version 2, or hybrid.</li>
+          <li>Phase 2 scope and order; AI features of interest.</li>
+          <li>Product owner and backend / API lead.</li>
+          <li>Owners of payment accounts and store accounts.</li>
+        </ul></div>
+    </div>
+    <div class="legend">
+      <span><span class="tag tag-conf">Confirmed</span> seen in code or docs</span>
+      <span><span class="tag tag-ver">Needs validation</span> likely risk; confirm in short audit</span>
+      <span><span class="tag tag-rec">Recommendation</span> proposed direction</span>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section id="today">
+    <h2><span class="num">2</span> What the app does today</h2>
+    <p class="muted">Feature inventory from the live Flutter client (not invented).</p>
+    <div>
+      <span class="pill">Home &amp; categories</span>
+      <span class="pill">Product search</span>
+      <span class="pill">Product detail &amp; kits / upgrades / add-ons</span>
+      <span class="pill">Cart</span>
+      <span class="pill">Guest checkout</span>
+      <span class="pill">Card · Google Pay · Apple Pay · PayPal</span>
+      <span class="pill">Order history &amp; tracking UI</span>
+      <span class="pill">Retail + Trade signup</span>
+      <span class="pill">PDF manuals</span>
+      <span class="pill">Contact / Call Us</span>
+      <span class="pill">Firebase Analytics + Crashlytics</span>
+    </div>
+
+    <h3>Main customer journeys</h3>
+    <table>
+      <thead>
+        <tr><th>Journey</th><th>Path</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Cold start</td>
+          <td>Splash → restore session → Main tabs or Sign-in</td>
+          <td><span class="tag tag-conf">Confirmed</span></td>
+        </tr>
+        <tr>
+          <td>Browse &amp; buy</td>
+          <td>Home / categories / search → Detail → Cart → Checkout → Payment → Order placed</td>
+          <td><span class="tag tag-conf">Confirmed</span></td>
+        </tr>
+        <tr>
+          <td>Account</td>
+          <td>Profile → orders, edit profile, reset password, delete account</td>
+          <td><span class="tag tag-conf">Confirmed</span></td>
+        </tr>
+        <tr>
+          <td>Trade</td>
+          <td>Trade welcome → trader registration / upgrade prompts; trade price labels</td>
+          <td><span class="tag tag-conf">Confirmed</span></td>
+        </tr>
+        <tr>
+          <td>Support content</td>
+          <td>Manuals menu → PDF viewer; videos open YouTube channel externally</td>
+          <td><span class="tag tag-conf">Confirmed</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Incomplete or stub surfaces</h3>
+    <ul>
+      <li><strong>Wishlist</strong> — UI stub / “coming soon”; not wired to backend (<span class="tag tag-conf">Confirmed</span> in code + <code>PENDING_FEATURES.md</code>).</li>
+      <li><strong>Social login</strong> — packages present; UI currently hidden.</li>
+      <li><strong>Trader dashboard screens</strong> — files exist; no active navigation found (likely orphan).</li>
+      <li><strong>~13 <code>* copy*.dart</code> backup files</strong> — appear unused; increase maintenance noise.</li>
+    </ul>
+
+    <h3>Technical snapshot</h3>
+    <div class="grid">
+      <div class="card">
+        <h4>Stack</h4>
+        <p>Flutter · Provider (Auth, Homepage) · <code>http</code> ApiClient · SharedPreferences · Firebase</p>
+      </div>
+      <div class="card">
+        <h4>API</h4>
+        <p>Production base <code>https://www.automotionplus.com.au/api</code> in <span class="path">api_endpoints.dart</span></p>
+      </div>
+      <div class="card">
+        <h4>Navigation</h4>
+        <p>Bottom tabs + named routes + imperative MaterialPageRoute stacks (no GoRouter yet)</p>
+      </div>
+      <div class="card">
+        <h4>Payments</h4>
+        <p>CyberSource card / wallets + PayPal; mocks off in <span class="path">PaymentService</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section id="gaps">
+    <h2><span class="num">3</span> Gaps and risks (verified where possible)</h2>
+    <p class="muted">
+      Each finding lists impact and status. Do not treat “Needs validation” items as confirmed defects until a short audit closes them.
+    </p>
+
+    <h3>3.1 Security &amp; payments — highest priority</h3>
+    <table>
+      <thead>
+        <tr><th>Priority</th><th>Finding</th><th>Current implementation</th><th>Impact</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="tag tag-crit">P0</span></td>
+          <td>PayPal secrets shipped in the app binary / assets</td>
+          <td><span class="path">assets/paypal_config.json</span>; client OAuth in <span class="path">PaymentService.getPaypalAccessToken</span></td>
+          <td>Merchant credential exposure; credential abuse risk</td>
+          <td><span class="tag tag-conf">Confirmed</span></td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-crit">P0</span></td>
+          <td>Tokens, payment config secrets, and checkout password in SharedPreferences</td>
+          <td><span class="path">StorageService</span> — no <code>flutter_secure_storage</code></td>
+          <td>Session / secret extraction on compromised devices or backups</td>
+          <td><span class="tag tag-conf">Confirmed</span></td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-crit">P0</span></td>
+          <td>Card / payment request bodies logged</td>
+          <td><code>debugPrint</code> of CyberSource card request/response in payment service</td>
+          <td>PCI / privacy exposure if present in shared builds or device logs</td>
+          <td><span class="tag tag-conf">Confirmed</span></td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-crit">P0</span></td>
+          <td>Credentials that already shipped stay valid after the code is fixed</td>
+          <td>Released app versions can be unpacked; old installs keep the exposed PayPal and payment-config values until they are revoked</td>
+          <td>Fixing the code alone does not remove the risk; old app versions stay in the field for months</td>
+          <td><span class="tag tag-rec">Recommendation</span> rotate and revoke once the server-side fix is live</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-high">P1</span></td>
+          <td>No refresh token; no global 401 → logout</td>
+          <td><span class="path">LoginResponse</span> has access token only; splash restores prefs without server validate</td>
+          <td>Stale sessions; opaque failures after expiry</td>
+          <td><span class="tag tag-conf">Confirmed</span> (backend refresh support needs validation)</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-crit">P0</span></td>
+          <td>Payment / order idempotency</td>
+          <td>Double-tap / timeout / kill mid-payment behaviour</td>
+          <td>Duplicate orders or “paid but no order”</td>
+          <td><span class="tag tag-ver">Needs validation</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="note">
+      <strong>Handling note:</strong> this section names files and credential locations. Share the full version only with the delivery team;
+      for wider client circulation, use a summary without file paths and secret locations.
+    </div>
+
+    <h3>3.2 Architecture &amp; maintainability</h3>
+    <table>
+      <thead>
+        <tr><th>Priority</th><th>Finding</th><th>Why it matters</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="tag tag-high">P1</span></td>
+          <td>“God screens” — payment (~4,274 lines) and product detail (~3,923 lines) mix UI, API and rules</td>
+          <td>High regression risk on every checkout or kit change</td>
+          <td><span class="tag tag-conf">Confirmed</span> <span class="path">payment.dart</span> <span class="path">detail_view.dart</span></td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-high">P1</span></td>
+          <td>Only Auth + Homepage use repositories/providers; cart/checkout/payment mostly local <code>setState</code></td>
+          <td>Cart badge and multi-step checkout harder to keep consistent; hard to unit-test</td>
+          <td><span class="tag tag-conf">Confirmed</span></td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-med">P2</span></td>
+          <td>Website-shaped API payloads (SEO / feed fields unused by mobile)</td>
+          <td>Slower loads and parse cost on mobile networks</td>
+          <td><span class="tag tag-conf">Confirmed</span> as product models include rich website-oriented fields; slim DTO ROI is a recommendation</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-high">P1</span></td>
+          <td>Cart updates echo full cart JSON (<code>old_cart</code> in <span class="path">CartService</span>, cart, payment, order pay-now)</td>
+          <td>Fragile and slow for kit-heavy baskets</td>
+          <td><span class="tag tag-conf">Confirmed</span>; delta cart + server session is recommendation</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-med">P2</span></td>
+          <td>Home cold start fires multiple catalog calls</td>
+          <td>Slower first paint</td>
+          <td><span class="tag tag-conf">Confirmed</span> (homepage settings + latest + sale pattern)</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-med">P3</span></td>
+          <td>Dead <code>* copy*</code> files and orphan screens</td>
+          <td>Slower delivery; unclear product completeness</td>
+          <td><span class="tag tag-conf">Confirmed</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>3.3 Quality, ops &amp; release</h3>
+    <table>
+      <thead>
+        <tr><th>Priority</th><th>Finding</th><th>Impact</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="tag tag-high">P1</span></td>
+          <td>App tests are effectively absent (<span class="path">test/widget_test.dart</span> is stock counter template)</td>
+          <td>Every release depends on manual QA; revenue regressions found late</td>
+          <td><span class="tag tag-conf">Confirmed</span></td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-med">P2</span></td>
+          <td>API base URL comment-toggled; not fully flavor / dart-define driven</td>
+          <td>Wrong-environment release risk</td>
+          <td><span class="tag tag-conf">Confirmed</span></td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-high">P1</span></td>
+          <td>No force-update / remote feature flags</td>
+          <td>Cannot kill a bad payment build without a store release</td>
+          <td><span class="tag tag-ver">Needs validation</span> / not present in app today</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-med">P2</span></td>
+          <td>Several project docs stale vs live code (old API matrix, checklist still mentioning staging URL / mocks)</td>
+          <td>Wrong operational decisions</td>
+          <td><span class="tag tag-conf">Confirmed</span></td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-med">P2</span></td>
+          <td>Home nested grids with <code>shrinkWrap</code>; image mem-cache sizes not constrained</td>
+          <td>Jank / memory pressure on mid-tier devices (impact assumed)</td>
+          <td><span class="tag tag-conf">Pattern confirmed</span>; impact <span class="tag tag-ver">Needs validation</span></td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-high">P1</span></td>
+          <td>Store build targets are not tracked in the project docs. Google Play requires Android 16 (API 36) for updates since 31 Aug 2026 (an extension to 1 Nov 2026 was available on request); Apple requires Xcode 26 and the iOS 26 SDK for uploads since 28 Apr 2026</td>
+          <td>A missed target blocks every app update, including security and payment fixes</td>
+          <td><span class="tag tag-ver">Needs validation</span> check targetSdk and build toolchain now</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-med">P2</span></td>
+          <td>Flutter / Dart version: the SDK constraint <code>^3.8.1</code> points to a 2025-era Dart 3.8 release; the latest stable is Flutter 3.47.1 with Dart 3.13.1 (Aug 2026)</td>
+          <td>Missing fixes, plugin and store-requirement friction; the upgrade gets bigger the longer it waits</td>
+          <td><span class="tag tag-ver">Needs validation</span> installed version to be recorded</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-med">P2</span></td>
+          <td>No common API error contract, versioning or consistent pagination (error handling is screen-specific, see 7.3)</td>
+          <td>Each screen fails differently; backend changes can silently break older app versions</td>
+          <td><span class="tag tag-conf">Confirmed</span> error handling; versioning <span class="tag tag-ver">Needs validation</span></td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-med">P2</span></td>
+          <td>Release builds: obfuscation, certificate pinning and root / jailbreak checks not seen</td>
+          <td>Endpoints and business rules are easier to reverse-engineer</td>
+          <td><span class="tag tag-ver">Needs validation</span></td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-med">P3</span></td>
+          <td>Accessibility (large text, screen readers) and tablet layouts not designed in</td>
+          <td>Limits reach, store ratings and compliance</td>
+          <td><span class="tag tag-ver">Needs validation</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="note">
+      <strong>Key message:</strong> These are expected outcomes of a fast website-API port.
+      They are not a reason to stop V1. They are the reason to harden security now and plan maintainable growth.
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section id="improve">
+    <h2><span class="num">4</span> What we can improve</h2>
+
+    <h3>4.1 Quick wins on the live app (days to ~2 weeks)</h3>
+    <table>
+      <thead>
+        <tr><th>Improvement</th><th>Effort</th><th>Benefit</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Move auth tokens to secure storage; stop shipping PayPal secrets; remove sensitive logging from release builds</td>
+          <td>S</td>
+          <td>Closes the main confirmed security findings without a rewrite</td>
+        </tr>
+        <tr>
+          <td>Disable pay / place-order after first tap; one order reference per attempt</td>
+          <td>S</td>
+          <td>Reduces duplicate-order risk immediately</td>
+        </tr>
+        <tr>
+          <td>Force-update / minimum version via Remote Config</td>
+          <td>S</td>
+          <td>Retire broken versions in the field</td>
+        </tr>
+        <tr>
+          <td>Request resized thumbnails in lists; trim home nested-scroll cost</td>
+          <td>S–M</td>
+          <td>Faster lists, lower data use</td>
+        </tr>
+        <tr>
+          <td>Crash-rate and payment-failure alerts with a named owner</td>
+          <td>S</td>
+          <td>Find issues before customers report them</td>
+        </tr>
+        <tr>
+          <td>Measure baseline: cold-start API calls, payload sizes, startup time, funnel drop-offs</td>
+          <td>S</td>
+          <td>Any later V2 claim becomes measurable</td>
+        </tr>
+        <tr>
+          <td>Delete dead <code>* copy*</code> files; hide unfinished wishlist/social UI until ready</td>
+          <td>S</td>
+          <td>Cleaner codebase and clearer product story</td>
+        </tr>
+        <tr>
+          <td>Rotate and revoke the PayPal and payment-gateway credentials that shipped in, or were returned to, the app, once the server-side fix is live</td>
+          <td>S</td>
+          <td>Removes the risk that remains in app builds already in the field</td>
+        </tr>
+        <tr>
+          <td>Confirm store build targets (Android 16 / API 36; Xcode 26 / iOS 26 SDK) and keep a yearly compliance calendar</td>
+          <td>S</td>
+          <td>Prevents a blocked store update; confirm any Play extension, which ends 1 Nov 2026</td>
+        </tr>
+        <tr>
+          <td>Record the Flutter / Dart version, then upgrade to the latest stable (3.47.1 with Dart 3.13.1 at the time of writing) on a branch with checkout regression tests</td>
+          <td>M</td>
+          <td>Latest fixes and plugin support; avoids a rushed upgrade when a deadline arrives</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>4.2 Structural improvements (foundation for scale)</h3>
+    <ul>
+      <li><strong>Feature modules</strong> — auth, catalog, cart, checkout, payment, account, manuals.</li>
+      <li><strong>Clean layers</strong> — UI → notifier/view-model → use cases → repositories → API/cache.</li>
+      <li><strong>Shared cart/checkout state</strong> — one source of truth for badge, totals, persona rules.</li>
+      <li><strong>Mobile-friendly APIs</strong> — slim listing/detail DTOs; cart session + deltas; composed home endpoint.</li>
+      <li><strong>Payment adapters</strong> — one interface; server owns create/capture and final status (webhooks), not WebView redirect alone.</li>
+      <li><strong>Tests</strong> — unit tests for pricing/cart mapping; widget tests; E2E login → purchase on staging.</li>
+      <li><strong>Environments</strong> — development / staging / production via flavors or dart-defines.</li>
+    </ul>
+
+    <h3>4.3 Backend / API improvements (targeted — not a full rewrite)</h3>
+    <div class="callout">
+      Recommend backend changes only where evidence supports them. Do <strong>not</strong> assume the entire website backend must be rewritten.
+    </div>
+    <ul>
+      <li>Move PayPal create/capture fully server-side; never return merchant <code>secret_key</code> to the app.</li>
+      <li>Prefer tokenized / hosted card handling; never log PAN/CVV.</li>
+      <li>Idempotent order/payment create; re-validate price/stock/shipping at confirm.</li>
+      <li>Explicit public vs authenticated endpoints; optional session refresh contract.</li>
+      <li>Slim mobile response contracts for listing, PDP, and home (BFF or versioned mobile routes).</li>
+    </ul>
+  </section>
+
+  <!-- 5 -->
+  <section id="cx">
+    <h2><span class="num">5</span> Customer experience opportunities (without AI)</h2>
+    <p class="muted">
+      Proven ecommerce features that bring customers back, help them choose the right kit, and raise conversion.
+      Many can land on the <strong>current app</strong> with backend support. Phases are suggestions.
+    </p>
+
+    <div class="feature">
+      <div class="feature-title"><h3>1. Push notifications &amp; cart reminders</h3><span class="tag tag-ok">Win-back</span><span class="tag tag-med">Phase 2A</span></div>
+      <div class="example"><strong>APC example:</strong> “Your solar Dial-A-Gate kit is still in your cart.” Tap opens cart.</div>
+      <div class="two">
+        <div><strong>Customer benefit</strong><br>Useful updates without constantly checking the app.</div>
+        <div><strong>Client benefit</strong><br>Recover abandoned carts without ad spend; fewer “where is my order?” calls.</div>
+      </div>
+    </div>
+
+    <div class="feature">
+      <div class="feature-title"><h3>2. Deep links</h3><span class="tag tag-ok">Marketing</span><span class="tag tag-med">Phase 2A</span></div>
+      <div class="example"><strong>APC example:</strong> WhatsApp / email link opens the exact kit in the app.</div>
+      <div class="two">
+        <div><strong>Customer benefit</strong><br>No searching after tapping a campaign link.</div>
+        <div><strong>Client benefit</strong><br>Measurable campaigns; higher campaign-to-PDP conversion.</div>
+      </div>
+    </div>
+
+    <div class="feature">
+      <div class="feature-title"><h3>3. One-tap reorder</h3><span class="tag tag-ok">Repeat sales</span><span class="tag tag-med">Phase 2A</span></div>
+      <div class="example"><strong>APC example:</strong> Installer reorders remotes and sensors from order history in one tap.</div>
+      <div class="two">
+        <div><strong>Customer benefit</strong><br>Saves time on repeat purchases.</div>
+        <div><strong>Client benefit</strong><br>Higher repeat rate, especially for trade customers.</div>
+      </div>
+    </div>
+
+    <div class="feature">
+      <div class="feature-title"><h3>4. Kit Helper (guided questions — deterministic)</h3><span class="tag tag-ok">Right kit</span><span class="tag tag-med">Phase 2B</span></div>
+      <div class="example"><strong>APC example:</strong> Sliding or swinging? ~4–5 m? Solar available? → matching Dial-A-Gate kits with sensible options.</div>
+      <div class="two">
+        <div><strong>Customer benefit</strong><br>Confidence the kit fits their gate.</div>
+        <div><strong>Client benefit</strong><br>Fewer wrong-kit orders, returns, and pre-sale tickets. Prefer this before AI Kit Advisor.</div>
+      </div>
+    </div>
+
+    <div class="feature">
+      <div class="feature-title"><h3>5. My Products (after-purchase hub)</h3><span class="tag tag-ok">Retention</span><span class="tag tag-med">Phase 2B</span></div>
+      <div class="example"><strong>APC example:</strong> Bought kit → manual, warranty, reorder remotes/sensors in one place.</div>
+      <div class="two">
+        <div><strong>Customer benefit</strong><br>Everything about their purchase in one place.</div>
+        <div><strong>Client benefit</strong><br>Post-purchase engagement and spare-parts revenue.</div>
+      </div>
+    </div>
+
+    <h3>Full Phase 2 feature matrix (all 13)</h3>
+    <p class="muted" style="margin:0 0 6px;">
+      Effort: Small = a few days, Medium = one to two weeks, Larger = several weeks including backend work. Phases are suggestions; final timing follows backend scoping.
+      Every feature can be delivered in the current app or in a future V2, as the client prefers.
+    </p>
+    <div style="overflow-x:auto;">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Feature</th><th>What the customer gets (APC example)</th><th>Business gain</th><th>Effort</th><th>Phase</th><th>Where it fits</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td><strong>Push notifications and cart reminders</strong></td><td>Next-day message: 'Your solar Dial-A-Gate kit is still in your cart'</td><td>Lost carts recovered at no ad cost; fewer order-status calls</td><td>Medium</td><td>2A</td><td>Current app; backend must trigger reminders</td></tr>
+        <tr><td>2</td><td><strong>Back-in-stock and price-drop alerts</strong></td><td>'Notify me' on an out-of-stock sensor or remote</td><td>Sales lost to 'out of stock' are kept</td><td>Medium</td><td>2B</td><td>Current app; backend must send stock and price events</td></tr>
+        <tr><td>3</td><td><strong>One-tap reorder</strong></td><td>Installer reorders the same remotes and sensors from order history</td><td>More repeat orders, especially trade</td><td>Small</td><td>2A</td><td>Current app; server must re-check price and stock</td></tr>
+        <tr><td>4</td><td><strong>Ratings and reviews with photos</strong></td><td>Kit page shows a rating and photos from real installs</td><td>Trust and conversion on high-value kits</td><td>Larger</td><td>2B</td><td>Current app; needs reviews API, moderation, photo storage</td></tr>
+        <tr><td>5</td><td><strong>Kit Helper (guided questions)</strong></td><td>Gate type, length, solar or mains, safety sensor, then matching kits pre-selected</td><td>Fewer wrong-kit orders, returns and pre-sale questions</td><td>Medium</td><td>2B</td><td>Current app; needs the client's kit-matching rules</td></tr>
+        <tr><td>6</td><td><strong>My Products (after-purchase hub)</strong></td><td>Manual, warranty and spare parts for each product bought</td><td>Customers keep using the app; spare-parts sales</td><td>Medium</td><td>2B</td><td>Current app; needs warranty and spare-parts data</td></tr>
+        <tr><td>7</td><td><strong>Install videos</strong></td><td>Limit-switch video linked from the manual</td><td>Fewer support calls and installation mistakes</td><td>Small</td><td>2B</td><td>Current app; client supplies videos</td></tr>
+        <tr><td>8</td><td><strong>Google and Apple sign-in</strong></td><td>Sign up in seconds without a password</td><td>More registered customers to reach with offers</td><td>Small</td><td>2B</td><td>Current app; needs account-linking and trade rules (Apple normally requires Sign in with Apple when other social logins are offered)</td></tr>
+        <tr><td>9</td><td><strong>Deep links</strong></td><td>A WhatsApp or email link opens the exact kit</td><td>Campaigns land on the product and can be measured</td><td>Small</td><td>2A</td><td>Current app; needs access to the website domain</td></tr>
+        <tr><td>10</td><td><strong>Coupons, promo codes and referrals</strong></td><td>A friend gets a first-kit discount, the referrer a reward</td><td>New customers through word of mouth</td><td>Medium</td><td>2B</td><td>Current app if the server validates codes; simpler on V2</td></tr>
+        <tr><td>11</td><td><strong>Trade (B2B) tools</strong></td><td>Quick order by SKU, bulk ordering, invoice download, credit-limit view</td><td>Stronger trade channel and repeat orders</td><td>Larger</td><td>2B</td><td>Needs backend work; cleaner on V2 trade APIs</td></tr>
+        <tr><td>12</td><td><strong>Live chat or WhatsApp support</strong></td><td>Chat button beside 'Call Us' for pre-sale questions</td><td>Questions answered while intent is hot</td><td>Medium</td><td>2C</td><td>Current app; client sets up the channel</td></tr>
+        <tr><td>13</td><td><strong>Speed and comfort</strong></td><td>Image caching, offline cart, dark mode for weak-signal sites</td><td>Fewer drop-offs, better store ratings</td><td>Medium</td><td>2A, ongoing</td><td>Caching and dark mode: current app; offline cart must be designed with the cart model</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="muted"><strong>Client inputs needed:</strong> feature approval; support channel; promotion and referral rules; install videos, warranty details and spare-parts lists; kit-matching rules; website domain access for deep links.</p>
+
+
+    <div class="callout">
+      <strong>Recommended first picks:</strong> push + cart reminders, deep links, and one-tap reorder —
+      fast to show results and unlock later AI personalisation.
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section id="ai">
+    <h2><span class="num">6</span> AI features — benefits for users and the client</h2>
+    <div class="note">
+      <strong>Principle:</strong> Do not add AI for marketing theatre.
+      Prefer deterministic features (Kit Helper, search filters, FAQ) when they are cheaper and safer.
+      Gates and openers are <strong>safety-critical</strong> — AI must answer only from approved manuals/specs, cite sources, and hand off to humans when unsure.
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>AI opportunity</th>
+          <th>What the user gets</th>
+          <th>What the client gets</th>
+          <th>Dependencies</th>
+          <th>Complexity</th>
+          <th>Success metrics</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Product &amp; install assistant</strong> (RAG over manuals)</td>
+          <td>Answers like “Will this kit work with a 5 m swing gate?” with source page links</td>
+          <td>Fewer pre-sale and support calls; faster purchase decisions</td>
+          <td>Cleaned/indexed PDFs; backend AI gateway; citations; human handoff</td>
+          <td>Larger</td>
+          <td>Deflection rate; wrong-answer rate; CSAT on handoffs</td>
+        </tr>
+        <tr>
+          <td><strong>AI Kit Advisor</strong></td>
+          <td>Describe the gate in plain language; get kit recommendations with options pre-selected</td>
+          <td>Higher conversion on expensive kits; fewer wrong-kit returns</td>
+          <td>Deterministic Kit Helper rules + structured attributes first</td>
+          <td>Medium–Larger</td>
+          <td>Advisor → add-to-cart; wrong-kit return rate</td>
+        </tr>
+        <tr>
+          <td><strong>Smart search</strong></td>
+          <td>Typos, plain language (“solar opener for sliding gate”), SKU lookup</td>
+          <td>Fewer zero-result exits; better discovery</td>
+          <td>Search index; clean catalogue. Start with API filters/autocomplete before LLM</td>
+          <td>Medium</td>
+          <td>Search → PDP; zero-result rate</td>
+        </tr>
+        <tr>
+          <td><strong>Troubleshooting guide</strong></td>
+          <td>“My gate stops halfway” → steps from manual + video links</td>
+          <td>Fewer install-error support tickets</td>
+          <td>Manual content + install videos</td>
+          <td>Medium</td>
+          <td>Support volume; self-serve resolution</td>
+        </tr>
+        <tr>
+          <td><strong>Personalised recommendations</strong></td>
+          <td>Spares/accessories for purchased kits in My Products / cart</td>
+          <td>Higher AOV and spare-parts sales</td>
+          <td>Order history + analytics. Start deterministic FBT before ML</td>
+          <td>Medium</td>
+          <td>Attach rate; AOV lift</td>
+        </tr>
+        <tr>
+          <td><strong>Review summaries / content drafts</strong></td>
+          <td>Clearer product pages</td>
+          <td>Faster content ops (staff-approved only)</td>
+          <td>Reviews feature; human approval step</td>
+          <td>Small–Medium</td>
+          <td>Time-to-publish; conversion on summarised pages</td>
+        </tr>
+        <tr>
+          <td><strong>Support triage</strong></td>
+          <td>Faster replies</td>
+          <td>Same team handles more volume; drafts for staff approval</td>
+          <td>Chat/WhatsApp channel</td>
+          <td>Medium</td>
+          <td>First-response time; handle time</td>
+        </tr>
+        <tr>
+          <td><strong>Photo-based help</strong></td>
+          <td>Upload gate photo → suggested type/kit for staff confirm</td>
+          <td>Helps uncertain DIY buyers</td>
+          <td>Vision model + staff review; treat as experiment</td>
+          <td>Larger</td>
+          <td>Pilot accuracy; conversion lift in cohort</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>AI safeguards (non-negotiable for APC)</h3>
+    <ul>
+      <li>Answers only from approved manuals and product data — no freestyle electrical/structural advice.</li>
+      <li>Always show source document; low confidence → call/chat handoff.</li>
+      <li>No payment details or unnecessary PII sent to the model.</li>
+      <li>Clear “you are talking to AI” disclosure; pre-launch wrong-answer testing on real questions.</li>
+      <li>Usage caps, caching of common answers, graceful fallback to search/support.</li>
+    </ul>
+
+    <h3>AI readiness: what is missing today and what we add</h3>
+    <table>
+      <thead><tr><th>Prerequisite</th><th>Today</th><th>What we add</th></tr></thead>
+      <tbody>
+        <tr><td>Clean product and kit data</td><td>Website-shaped APIs; kit options buried in long responses</td><td>Slim mobile APIs and structured kit attributes (gate type, length, power supply, sensors) so answers rest on facts</td></tr>
+        <tr><td>Manuals and specs as searchable knowledge</td><td>Manuals are PDFs shown to the customer</td><td>Extract, clean and index manuals and specs, with versions; every answer cites its source page</td></tr>
+        <tr><td>AI service layer</td><td>None</td><td>Backend gateway with guardrails, logging, usage caps and a fallback to normal search or support</td></tr>
+        <tr><td>Safety and hand-off</td><td>None</td><td>Approved-source answers only; low-confidence and safety questions go to a call or chat with the team</td></tr>
+        <tr><td>Chat and rich-answer screens</td><td>None</td><td>Chat screen built from Flutter AI Toolkit widgets; product cards inside answers; GenUI piloted later</td></tr>
+        <tr><td>Analytics and evaluation</td><td>GA4 and Crashlytics; no AI events</td><td>Events for question asked, answer helpful and hand-off; a test set of real customer questions; wrong-answer rate reviewed before launch and monthly after</td></tr>
+        <tr><td>Privacy and consent</td><td>Consent management not yet verified (account deletion exists)</td><td>In-app consent; no payment or unnecessary personal data sent to the AI; clear AI disclosure</td></tr>
+        <tr><td>Push and deep links</td><td>None</td><td>Phase 2A features that personalised messages and answer links depend on</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Recommended AI technology posture</h3>
+    <p>
+      <strong>Backend RAG gateway</strong> for product/install advice (APC controls safety, data, and cost).
+      Use client-side generative SDKs only for low-risk helpers (e.g. draft review summaries with staff approval).
+      Do not bolt AI onto the app before manuals indexing, analytics events, and push/deep links exist.
+    </p>
+    <ul>
+      <li><strong>Backend AI service (recommended for product advice):</strong> the app talks only to APC's own server, which retrieves answers from approved manuals and specs, applies guardrails, logs usage and caps cost, and keeps the choice of model provider open.</li>
+      <li><strong>Firebase AI Logic (client SDK):</strong> listed in Flutter's documentation as the official way to use Gemini and Imagen from the app, with the Gemini Developer API or Vertex AI behind it. No server code, suits low-risk helpers; ties the feature to Google's models and gives less control over multi-step logic.</li>
+      <li><strong>Genkit Dart:</strong> open-source, model-agnostic framework for typed AI flows and tools; can run on a server and be called from Flutter.</li>
+      <li><strong>Flutter AI Toolkit:</strong> pre-built chat widgets for a faster start on the chat screen.</li>
+      <li><strong>GenUI SDK:</strong> lets the AI answer with real app widgets (product cards, kit comparisons). Flutter's documentation marks it alpha and likely to change, so use it as a pilot only.</li>
+    </ul>
+    <p class="muted">The split above is our engineering recommendation, to be confirmed in the Foundation step.</p>
+  </section>
+
+  <!-- 7 -->
+  <section id="asis-arch">
+    <h2><span class="num">7</span> As-is mobile architecture (from codebase)</h2>
+    <p class="muted">Flutter remains the correct platform. The issue is layering, API coupling, and where business rules live.</p>
+
+    <h3>7.1 Current layer flow</h3>
+    <div class="diagram">UI Screens (StatefulWidget, heavy setState)
+<span class="dim">  →</span> AuthProvider / HomepageProvider (Provider, 2 globals only)
+<span class="dim">  →</span> data/services/* OR direct ApiClient from some screens
+<span class="dim">  →</span> ApiClient (static http, ApiEndpoints.baseUrl hardcoded)
+<span class="dim">  →</span> https://www.automotionplus.com.au/api
+
+Parallel paths:
+<span class="dim">  →</span> StorageService (SharedPreferences: token, cart, checkout, payment config)
+<span class="dim">  →</span> PaymentService (CyberSource API + PayPal REST from device)
+<span class="dim">  →</span> CartPayloadBuilder (client-side kit/upgrade price assembly)</div>
+
+    <h3>7.2 Folder layout today</h3>
+    <table>
+      <thead><tr><th>Path</th><th>Role</th><th>Gap vs target</th></tr></thead>
+      <tbody>
+        <tr><td><span class="path">lib/ui/screens/*</span></td><td>Feature UI by domain</td><td>Contains API + business rules in largest files</td></tr>
+        <tr><td><span class="path">lib/data/services/*</span></td><td>API calls</td><td>No domain layer; not all features use repositories</td></tr>
+        <tr><td><span class="path">lib/data/repositories/*</span></td><td>Auth, Homepage only</td><td>Cart/order/payment bypass repositories</td></tr>
+        <tr><td><span class="path">lib/providers/*</span></td><td>Auth + Homepage</td><td>Cart/checkout not global</td></tr>
+        <tr><td><span class="path">lib/core/network/*</span></td><td>ApiClient, endpoints</td><td>No interceptors; logs headers; fail-open auth</td></tr>
+        <tr><td><span class="path">lib/config/environment.dart</span></td><td>APP_ENV dart-define</td><td>API URL not tied to BuildConfig</td></tr>
+      </tbody>
+    </table>
+
+    <h3>7.3 ApiClient behaviour (confirmed)</h3>
+    <ul>
+      <li><code>requireAuth: true</code> attaches Bearer <strong>only if token exists</strong> — does not block unauthenticated calls.</li>
+      <li>Debug mode logs full request headers (including Authorization risk).</li>
+      <li>30s default timeout; no global 401 handler → logout.</li>
+      <li>Errors mapped to <code>ApiException</code>; handling is screen-specific.</li>
+    </ul>
+  </section>
+
+  <section id="clean-arch">
+    <h2><span class="num">8</span> Clean Architecture target (feature-first)</h2>
+    <p><strong>Dependency rule:</strong> inner layers never import Flutter or HTTP. UI depends on domain; data implements domain interfaces.</p>
+
+    <pre>lib/
+  core/           # network, errors, theme, analytics, secure_storage
+  features/
+    auth/
+      presentation/   # screens, widgets, AuthNotifier or AuthBloc
+      domain/         # User entity, AuthRepository interface, LoginUseCase
+      data/           # AuthRemoteDataSource, DTOs, mappers
+    catalog/
+    cart/
+    checkout/
+    payment/
+    account/
+    manuals/</pre>
+
+    <h3>Example: add to cart (target flow)</h3>
+    <table>
+      <thead><tr><th>Layer</th><th>Responsibility</th></tr></thead>
+      <tbody>
+        <tr><td>Presentation</td><td>PDP widget → calls <code>AddToCartUseCase</code>; shows server-returned line + totals</td></tr>
+        <tr><td>Domain</td><td><code>AddToCartUseCase</code> validates qty; <code>CartRepository</code> interface</td></tr>
+        <tr><td>Data</td><td>POST delta to mobile cart API; map DTO → <code>Cart</code> entity; cache cart_id</td></tr>
+      </tbody>
+    </table>
+    <div class="note">Today <span class="path">CartPayloadBuilder</span> computes customise-kit prices on the client — that logic should move server-side with the server returning authoritative line prices.</div>
+  
+    <h3>Why feature-first Clean Architecture suits APC</h3>
+    <div class="grid">
+      <div class="card"><h4>Presentation</h4><p>Widgets and screen notifiers (Riverpod or Bloc). No pricing or business calculation in the UI; it only renders state.</p></div>
+      <div class="card"><h4>Domain</h4><p>Pure Dart entities (Cart, KitOption, User) and use cases (AddToCart, CalculateTradeDiscount). Independent of Flutter and the network library.</p></div>
+      <div class="card"><h4>Data</h4><p>Implements the domain repositories: remote data source (dio), secure local storage, and mappers from network DTOs to domain entities.</p></div>
+      <div class="card"><h4>Router and state</h4><p>go_router for typed routes and deep links; Riverpod 3 (or Bloc) for shared state such as cart badge, session and customer type.</p></div>
+    </div>
+    <ul>
+      <li><strong>Isolated kit and pricing logic:</strong> kit dependencies (gate power, sensors, remotes) live in use cases and can be unit-tested without opening a screen.</li>
+      <li><strong>No more 4,000-line screens:</strong> features split into small widgets, for example <code>cart/presentation/widgets/cart_item_card.dart</code>, so a change in one place does not break checkout.</li>
+      <li><strong>Safer payments:</strong> CyberSource, PayPal and wallet transitions run through one state machine, which prevents accidental double charges.</li>
+    </ul>
+  </section>
+
+  <section id="tech-stack">
+    <h2><span class="num">9</span> Recommended Flutter ecommerce stack (2026 practice)</h2>
+    <p class="muted">Project today: SDK <code>^3.8.1</code> (a 2025-era Dart 3.8 release), app <code>2.0.8+45</code>. The latest stable Flutter is <strong>3.47.1 with Dart 3.13.1</strong> (August 2026); 3.50 is due in November 2026. Record the installed version with <code>flutter --version</code>, then upgrade on a branch with checkout regression tests before major refactors. Riverpod versus Bloc is community guidance, not an official rule: pick one in the Foundation step.</p>
+
+    <table>
+      <thead>
+        <tr><th>Concern</th><th>APC today (confirmed)</th><th>Recommended for new code</th><th>Why it matters for ecommerce</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Framework</td><td>Flutter</td><td>Keep Flutter</td><td>Single codebase; strong UI; existing investment</td></tr>
+        <tr><td>Architecture</td><td>Partial layers; UI-centric</td><td>Feature Clean Architecture</td><td>Checkout rules testable; fewer regressions</td></tr>
+        <tr><td>State</td><td>Provider (2) + local setState</td><td><strong>Riverpod 3</strong> or <strong>Bloc</strong> (pick one)</td><td>Shared cart/auth/persona; payment state machine</td></tr>
+        <tr><td>Navigation</td><td>Named routes + string args</td><td><strong>go_router</strong> typed routes</td><td>Deep links, push, PayPal return URLs</td></tr>
+        <tr><td>HTTP</td><td><code>http</code> static ApiClient</td><td><strong>dio</strong> + interceptors</td><td>401 refresh/logout, retry, redacted logs</td></tr>
+        <tr><td>Models</td><td>Hand-written from website JSON</td><td><strong>freezed</strong> + json_serializable</td><td>DTO ≠ entity; safe API changes</td></tr>
+        <tr><td>DI</td><td>Manual / implicit</td><td>get_it or Riverpod providers</td><td>Mock repos in tests</td></tr>
+        <tr><td>Secure storage</td><td>SharedPreferences for tokens</td><td><strong>flutter_secure_storage</strong></td><td>Session security (MASVS)</td></tr>
+        <tr><td>Local cache</td><td>Prefs + in-memory categories</td><td>Drift (SQLite) or Hive, only if offline browse is approved; check each package's maintenance first</td><td>Offline browse; not for secrets</td></tr>
+        <tr><td>Images</td><td>cached_network_image</td><td>Same + CDN width params / memCacheWidth</td><td>List performance on rural networks</td></tr>
+        <tr><td>Config</td><td>Partial dart-define</td><td>Flavors + Firebase Remote Config</td><td>Force-update; kill bad payment path</td></tr>
+        <tr><td>Push</td><td>Not integrated</td><td>FCM + go_router</td><td>Cart recovery, order status</td></tr>
+        <tr><td>Testing</td><td>Stock widget test only</td><td>mocktail, integration_test, CI gates</td><td>Protect revenue paths</td></tr>
+        <tr><td>Analytics</td><td>Firebase GA4 ecommerce</td><td>Keep + funnel design</td><td>Already strong foundation</td></tr>
+        <tr><td>Payments</td><td>Multi-gateway in PaymentService</td><td>Gateway adapters behind one interface</td><td>One fix for all entry points</td></tr>
+              <tr><td>Store build targets</td><td>Not tracked in project docs</td><td>Android 16 (API 36) for Play updates; Xcode 26 / iOS 26 SDK for App Store uploads; yearly calendar</td><td>A missed deadline blocks every update, including security fixes</td></tr>
+        <tr><td>AI (when approved)</td><td>None</td><td>Backend RAG gateway; Firebase AI Logic for low-risk helpers; Flutter AI Toolkit chat widgets; GenUI as a pilot only</td><td>Safety, data control and cost control on safety-critical products</td></tr>
+        <tr><td>Development tooling</td><td>Not recorded</td><td>Dart and Flutter MCP server and AI coding tools for tests and migrations, under normal human code review</td><td>Faster refactoring; no change for customers</td></tr>
+</tbody>
+    </table>
+    <div class="callout"><strong>Team decision (Foundation phase):</strong> Document one choice for state (Riverpod vs Bloc) and enforce it on all new features. Do not add a third pattern.</div>
+  </section>
+
+  <section id="state">
+    <h2><span class="num">10</span> State management strategy</h2>
+    <table>
+      <thead><tr><th>State domain</th><th>Today</th><th>Target</th></tr></thead>
+      <tbody>
+        <tr><td>Auth session</td><td><span class="path">AuthProvider</span></td><td>AuthNotifier/Bloc + secure token storage</td></tr>
+        <tr><td>Home/catalog feeds</td><td><span class="path">HomepageProvider</span></td><td>Catalog feature module; paginated notifiers</td></tr>
+        <tr><td>Cart lines &amp; badge</td><td>Local setState + StorageService</td><td><strong>CartNotifier/Bloc</strong> — single source of truth</td></tr>
+        <tr><td>Checkout steps</td><td>Screen state + prefs</td><td>CheckoutNotifier with persisted step id</td></tr>
+        <tr><td>Payment</td><td>Large PaymentPage state</td><td>Explicit state machine: idle → pending → paid/failed → confirmed</td></tr>
+        <tr><td>Trade vs retail persona</td><td>UserRoleService + scattered UI</td><td>Persona from server flags; one CTA/price mapper</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Anti-pattern to stop:</strong> passing <code>Map&lt;String, dynamic&gt;</code> between checkout and payment routes. Use typed <code>CheckoutSession</code> / route extras with go_router.</p>
+  </section>
+
+  <section id="mobile-api">
+    <h2><span class="num">11</span> Mobile API / BFF — reduce payload &amp; move logic server-side</h2>
+    <p>Website APIs carry fields mobile never renders (SEO, feeds, web-only flags). The app compensates by parsing, branching, and echoing full carts. Fix with a <strong>Mobile BFF</strong> (e.g. <code>/api/mobile/v1/*</code>) that composes existing backend services — not necessarily a full backend rewrite.</p>
+
+    <h3>11.1 What to remove from mobile JSON</h3>
+    <ul>
+      <li>SEO meta, merchant feed fields, long HTML blobs on list endpoints</li>
+      <li>Duplicate price fields without a single display rule</li>
+      <li>Full settings blob on every screen — use bootstrap + ETag</li>
+    </ul>
+
+    <h3>11.2 Target DTO shapes (indicative)</h3>
+    <table>
+      <thead><tr><th>Endpoint</th><th>Fields (mobile)</th></tr></thead>
+      <tbody>
+        <tr><td>Listing</td><td><code>id, sku, name, thumbnail_url, display_price, compare_at_price?, badges[], in_stock, is_kit</code></td></tr>
+        <tr><td>PDP</td><td>Listing fields + kit graph (upgrades/addons) + specs blocks; no web-only noise</td></tr>
+        <tr><td>Home</td><td>One composed response OR shell + cursors for latest/sale (≤2 calls cold start target)</td></tr>
+        <tr><td>Cart</td><td><code>cart_id</code>, lines[], server totals, shipping methods — <strong>no old_cart echo</strong></td></tr>
+      </tbody>
+    </table>
+
+    <h3>11.3 Logic migration: app today → server tomorrow</h3>
+    <table>
+      <thead><tr><th>Today (app-side)</th><th>Should be (server)</th><th>Evidence / module</th></tr></thead>
+      <tbody>
+        <tr><td>Kit/upgrade price assembly</td><td>Validate options; return line price</td><td><span class="path">CartPayloadBuilder</span></td></tr>
+        <tr><td>Full cart JSON on each mutation</td><td>cart_id + add/update/remove deltas</td><td><span class="path">CartService</span>, <code>old_cart</code></td></tr>
+        <tr><td>Trade/retail price labels &amp; CTAs</td><td><code>display_price, price_label, can_add_to_cart</code></td><td><span class="path">ProductCardMapper</span>, listing cards</td></tr>
+        <tr><td>Final payment amount</td><td>Server-calculated at confirm</td><td><span class="path">PaymentService</span>, checkout</td></tr>
+        <tr><td>PayPal OAuth + secret</td><td>Server create/capture; app gets URL/token only</td><td><span class="path">PaymentService</span>, assets</td></tr>
+        <tr><td>Coupon/shipping eligibility</td><td>Server cart totals object</td><td>Cart/checkout screens</td></tr>
+      </tbody>
+    </table>
+
+    <h3>11.4 Public vs authenticated API contract</h3>
+    <p>Define explicitly: guest catalog/search (optional anon token) vs cart mutations, orders, manuals, payment init (authenticated). Stop using <code>requireAuth: true</code> on everything with optional Bearer.</p>
+  </section>
+
+  <section id="payment-arch">
+    <h2><span class="num">12</span> Payment technical architecture (target)</h2>
+    <ol>
+      <li><strong>Idempotency:</strong> Client generates one key per attempt; server creates order/payment intent once.</li>
+      <li><strong>Amount authority:</strong> Server recalculates coupons, freight, tax, trade price — app displays only.</li>
+      <li><strong>State machine:</strong> created → pending → paid | failed | cancelled → confirmed via webhook (not WebView redirect alone).</li>
+      <li><strong>PayPal:</strong> Server-side create/capture; app opens approval URL or SDK; deep link return; verify on server.</li>
+      <li><strong>CyberSource:</strong> Tokenized/hosted fields preferred; never log card bodies; no <code>secret_key</code> on device.</li>
+      <li><strong>Recovery:</strong> On relaunch, poll pending payment/order status and resume UI.</li>
+      <li><strong>Single payment module:</strong> Normal checkout, pay-later/freight, and My Orders → Pay Now share one adapter layer.</li>
+    </ol>
+  </section>
+
+  <section id="backend-req">
+    <h2><span class="num">13</span> Backend and API engineering requirements <span class="tag tag-rec" style="margin-left:8px;">Senior backend</span></h2>
+    <p class="muted">The mobile fixes in this report depend on backend contracts. These are the requirements the backend must meet, each with an acceptance check, so that backend and app work can be planned together.</p>
+    <div style="overflow-x:auto;"><table>
+      <thead><tr><th>Area</th><th>Requirement</th><th>Why it matters</th><th>Acceptance check</th></tr></thead>
+      <tbody>
+        <tr><td>Mobile API versioning</td><td>Versioned mobile routes (for example /api/mobile/v1) beside the website APIs; a minimum-supported-version endpoint; a written deprecation policy</td><td>Old app versions keep working and forced updates are safe</td><td>Old and new app builds both pass the contract suite</td></tr>
+        <tr><td>Error contract</td><td>One error format for every endpoint: code, message, field errors, retryable flag and request id (problem-details style)</td><td>Consistent screens; support can trace a failure</td><td>Contract tests check the format on every endpoint</td></tr>
+        <tr><td>Idempotency</td><td>Idempotency-Key header on order and payment create; store the key and response for a retention window (for example 24 hours); unique constraint per key; a replay returns the original result</td><td>Prevents duplicate orders and paid-but-no-order</td><td>Replay, double-tap and timeout tests all produce one order</td></tr>
+        <tr><td>Payment state and webhooks</td><td>Server owns the order and payment state machine; verify gateway webhook signatures; idempotent webhook handlers; a reconciliation job comparing gateway captures with orders</td><td>Final status never depends on the app or a WebView redirect</td><td>A lost redirect still ends in a correct order; reconciliation shows no orphans</td></tr>
+        <tr><td>Cart service</td><td>Server cart with cart_id, add / update / remove deltas, guest-to-user merge, expiry and authoritative totals (price, coupon, freight, tax, trade price)</td><td>Removes the old_cart echo and client-side pricing</td><td>Server totals equal the charge in every customer-type case</td></tr>
+        <tr><td>Auth and sessions</td><td>Short-lived access token with refresh-token rotation and revocation; explicit public versus authenticated endpoints; a defined 401 contract</td><td>Closes the stale-session gap</td><td>Expired, revoked and refreshed token cases tested</td></tr>
+        <tr><td>Payload and caching</td><td>Slim DTOs, cursor pagination, ETag / Cache-Control on catalogue and bootstrap data, CDN with image-width parameters</td><td>Faster lists and lower data use</td><td>Payload and request-count budgets met (see performance section)</td></tr>
+        <tr><td>Secrets and PCI scope</td><td>Merchant secrets in a secrets manager, never in the app or in responses; tokenised or hosted card fields so card numbers never reach APC systems; confirm the SAQ type with the acquirer</td><td>Lower breach and compliance exposure</td><td>Secret scan of the app bundle finds nothing; no card data in logs</td></tr>
+        <tr><td>Rate limiting and abuse</td><td>Per-user and per-IP limits on login, coupon, referral and AI endpoints; referral fraud checks</td><td>Credential stuffing and coupon abuse</td><td>Limits verified in tests</td></tr>
+        <tr><td>Observability</td><td>Request / correlation id on every call and returned in errors; structured logs; latency and error dashboards; alerts on payment failure rate</td><td>Faster incident response</td><td>Support can trace one order end to end</td></tr>
+        <tr><td>Contract tests and environments</td><td>OpenAPI spec per mobile endpoint; contract tests in CI; staging with gateway sandboxes and a trade test account</td><td>App and backend stay in sync</td><td>A breaking change fails the build</td></tr>
+        <tr><td>Search and catalogue</td><td>Search index with synonyms, typo tolerance and SKU lookup, before any LLM is added</td><td>Most of the smart-search value without AI cost</td><td>Zero-result rate measured and falling</td></tr>
+        <tr><td>AI gateway</td><td>Manual ingestion pipeline (extract, chunk, version, index); retrieval with citations; PII redaction; per-user caps; logging; evaluation harness; model-provider abstraction</td><td>Safety, cost and auditability</td><td>Evaluation set passes the agreed threshold before launch</td></tr>
+        <tr><td>Data protection (Australia)</td><td>Consent, retention and deletion aligned with Australian privacy law; disclose overseas model providers; account deletion removes or anonymises data</td><td>Compliance and customer trust</td><td>Legal sign-off (to be confirmed with the client's legal adviser)</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  
+
+  <section id="ui-ux">
+    <h2><span class="num">14</span> Mobile UI/UX engineering (ecommerce + kits)</h2>
+    <table>
+      <thead><tr><th>Area</th><th>Issue today (pattern)</th><th>Best practice</th><th>Product outcome</th></tr></thead>
+      <tbody>
+        <tr><td>Home lists</td><td>Nested GridView + shrinkWrap in scroll</td><td>CustomScrollView + SliverList/Grid</td><td>Faster first scroll; less jank</td></tr>
+        <tr><td>PDP kits</td><td>Long single scroll</td><td>Steps + summary strip before ATC</td><td>Fewer wrong configurations</td></tr>
+        <tr><td>Cart</td><td>Local state vs badge</td><td>One CartNotifier → badge = cart screen</td><td>Trust in totals</td></tr>
+        <tr><td>Checkout</td><td>Multi-step fragile state</td><td>Sticky progress; recover after kill</td><td>Less abandonment on weak signal</td></tr>
+        <tr><td>Payment</td><td>Double-tap risk</td><td>Disable CTA; show pending state</td><td>No duplicate charges</td></tr>
+        <tr><td>Trade</td><td>Mixed CTAs</td><td>Clear trade badge + pricing from server flags</td><td>B2B confidence</td></tr>
+        <tr><td>Design system</td><td>Theme primary only</td><td>Tokens (color, type, spacing); a11y large text</td><td>Store ratings; compliance</td></tr>
+        <tr><td>Images</td><td>Full-res decode in lists</td><td>CDN ?w=400 or memCacheWidth</td><td>Works on farm/rural networks</td></tr>
+        <tr><td>Empty/error</td><td>Toasts only</td><td>Reusable error/empty with retry + support</td><td>Less drop-off on failures</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="mobile-std">
+    <h2><span class="num">15</span> Mobile engineering standards (Flutter) <span class="tag tag-rec" style="margin-left:8px;">Senior mobile</span></h2>
+    <p class="muted">Standards that make the target architecture real and stop the codebase drifting back. Items touching platform requirements are marked for validation against the project and the store consoles.</p>
+    <div style="overflow-x:auto;"><table>
+      <thead><tr><th>Area</th><th>Standard</th><th>How we check it</th></tr></thead>
+      <tbody>
+        <tr><td>Project layout</td><td>Feature-first modules; no API or pricing calls in widgets; no new screen above roughly 400 lines</td><td>Import rules and review checklist; architecture test</td></tr>
+        <tr><td>Characterisation tests first</td><td>Before refactoring the payment or product-detail screens, write tests that capture current behaviour (cart totals, kit option rules, payment paths)</td><td>Tests pass before and after every extraction</td></tr>
+        <tr><td>Lints and CI</td><td>Strict analysis options, format check, unit and widget tests, flavour builds, dependency and secret scanning on every pull request</td><td>CI required to merge</td></tr>
+        <tr><td>Flavours and configuration</td><td>Development, staging and production flavours; <code>--dart-define-from-file</code>; separate Firebase projects per flavour; no comment-toggled URLs</td><td>A wrong-environment build is impossible</td></tr>
+        <tr><td>Feature flags</td><td>Every new flow behind a Remote Config flag with a rollback path</td><td>Flag off restores the old behaviour</td></tr>
+        <tr><td>Error model</td><td>Typed failures (network, auth, validation, server, payment) mapped from the common error contract; reusable error and empty states with retry and a support link</td><td>Every screen shows a consistent state</td></tr>
+        <tr><td>Start-up</td><td>Initialise only what the first screen needs; run independent initialisation in parallel; defer analytics, push and non-critical SDKs until after the first frame</td><td>Cold-start budget met (see performance section)</td></tr>
+        <tr><td>Deep links and push</td><td>Handle cold start, background and foreground taps; notification permission flow (runtime permission on Android 13+, a well-timed prompt on iOS); notification channels</td><td>Test matrix for each app state</td></tr>
+        <tr><td>Payments on the device</td><td>Apple Pay and Google Pay through maintained official plugins; PayPal approval in a browser or native flow with deep-link return and server verification; no secret on the device; a pending state and a payment button that cannot be double-submitted</td><td>Payment scenario suite passes</td></tr>
+        <tr><td>Android platform</td><td>targetSdk 36; edge-to-edge and predictive back handled; R8 shrinking and obfuscation with mapping files uploaded to Crashlytics; Android App Bundle; 16 KB page-size support in every native library (Google Play requires it for apps targeting Android 15+; the enforcement dates have been extended more than once, so confirm the current date in Play Console)</td><td>Play pre-launch report is clean; library alignment check passes</td></tr>
+        <tr><td>iOS platform</td><td>Xcode 26 and the iOS 26 SDK; privacy manifest and required-reason API declarations for the app and its SDKs; push entitlements; Sign in with Apple if other social sign-in is offered; dSYM upload</td><td>App Store Connect validation passes</td></tr>
+        <tr><td>Dependencies</td><td>Pin versions; review each plugin for maintenance and native-build support before adopting; remove abandoned packages; update on a monthly rhythm</td><td>Dependency report in CI</td></tr>
+        <tr><td>Accessibility</td><td>Semantic labels, text scaling to at least 200%, contrast, touch-target size; test with TalkBack and VoiceOver</td><td>Checklist completed per feature</td></tr>
+        <tr><td>Analytics events</td><td>One tracking plan (event names, parameters, owners) for the GA4 e-commerce funnel plus push and AI events; verified in debug view before release</td><td>Funnel visible from product view to purchase</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="perf-qa">
+    <h2><span class="num">16</span> Performance budgets and QA strategy <span class="tag tag-rec" style="margin-left:8px;">Senior performance / QA</span></h2>
+    <p class="muted">
+      The budgets below are proposals; the final numbers are set after the baseline is measured. Measure on a fixed reference set:
+      a mid-tier and a low-end Android phone and a current iPhone, on throttled 4G and weak-signal profiles, because customers use the app on rural sites.
+    </p>
+    <h3>16.1 Performance budgets</h3>
+    <div style="overflow-x:auto;"><table>
+      <thead><tr><th>Metric</th><th>Proposed budget (confirm after baseline)</th><th>How it is measured</th></tr></thead>
+      <tbody>
+        <tr><td>Cold start to interactive home</td><td>3 s or less on a mid-tier Android over 4G; 2 s or less on a recent iPhone</td><td>Firebase Performance start-up trace; integration-test timeline</td></tr>
+        <tr><td>API calls at start-up</td><td>2 composed calls or fewer</td><td>Proxy capture (Charles or Proxyman) and network logs</td></tr>
+        <tr><td>Listing page payload (20 items)</td><td>50 KB or less, compressed</td><td>Proxy capture</td></tr>
+        <tr><td>Product detail payload</td><td>100 KB or less, compressed, excluding images</td><td>Proxy capture</td></tr>
+        <tr><td>List thumbnails</td><td>About 60 KB or less each, sized to the display through a CDN width parameter</td><td>Proxy capture and image report</td></tr>
+        <tr><td>Frame performance</td><td>2% or fewer slow frames on home, lists and product pages on a mid-tier device in profile mode</td><td>Flutter DevTools; timeline summary in integration tests</td></tr>
+        <tr><td>Memory</td><td>No growth across five minutes of list scrolling on a low-end device</td><td>DevTools memory view</td></tr>
+        <tr><td>Cart update (server)</td><td>p95 of 800 ms or less, with an immediate optimistic response in the app</td><td>Backend metrics and APM</td></tr>
+        <tr><td>Checkout confirm (server)</td><td>p95 of 2 s or less, with zero duplicate orders</td><td>Backend metrics and reconciliation job</td></tr>
+        <tr><td>App size</td><td>Tracked per release; budget agreed after the baseline</td><td>CI size report</td></tr>
+        <tr><td>Crash-free sessions and ANRs</td><td>99.5% or more crash-free; ANR rate within Google Play's thresholds</td><td>Crashlytics and Play Console vitals</td></tr>
+        <tr><td>Backend under load</td><td>Cart and checkout hold the latency targets at an agreed multiple of peak traffic</td><td>Load test (k6 or JMeter) on staging</td></tr>
+      </tbody>
+    </table></div>
+    <h3>16.2 QA strategy and release gates</h3>
+    <div style="overflow-x:auto;"><table>
+      <thead><tr><th>Layer</th><th>What is tested</th><th>Gate</th></tr></thead>
+      <tbody>
+        <tr><td>Unit</td><td>Pricing, cart mapping, coupons, customer-type rules, DTO mapping</td><td>CI required</td></tr>
+        <tr><td>Widget and golden</td><td>Kit selection on the product page, cart, checkout steps, empty and error states</td><td>CI required</td></tr>
+        <tr><td>Contract</td><td>Mobile endpoints against the OpenAPI spec, including older app versions</td><td>CI required</td></tr>
+        <tr><td>End-to-end</td><td>Login, browse, configure, cart, checkout, pay and order on staging with gateway sandboxes</td><td>Before every release</td></tr>
+        <tr><td>Customer type by product matrix</td><td>Guest, retail and trade against normal, kit, special-price and out-of-stock: price, button and shipping</td><td>Release gate</td></tr>
+        <tr><td>Payment resilience</td><td>Success, decline, cancel, 3-D Secure, timeout, double-tap, replayed request, app kill mid-payment, airplane mode, lost redirect, pay-later, freight quote</td><td>Release gate</td></tr>
+        <tr><td>Device and OS matrix</td><td>Low-end Android, two OS versions back, small phones, tablets, a recent iPhone, real-device Apple Pay and Google Pay</td><td>Release gate</td></tr>
+        <tr><td>Non-functional</td><td>Performance budgets, accessibility, an OWASP MASVS-based security review, a penetration test after the P0 fixes and before any V2 cutover, analytics validation</td><td>Before each wave exit</td></tr>
+        <tr><td>AI evaluation</td><td>A test set of real customer questions plus unsafe prompts (for example how to bypass a safety sensor); measure wrong-answer rate, citation rate, hand-off and latency</td><td>Before launch, then monthly</td></tr>
+        <tr><td>Staged rollout</td><td>5%, 20%, 50%, 100%; halt if crash-free or payment-failure rate crosses its threshold</td><td>Every release</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note">
+      <strong>Needed from the client:</strong> a staging API with payment sandboxes, a trade test account, test devices or a device-lab budget, a named UAT owner, and typical and peak order volumes for realistic load tests.
+    </div>
+  </section>
+
+  
+
+  <section id="migration">
+    <h2><span class="num">17</span> Incremental migration (strangler — hybrid path)</h2>
+    <ol>
+      <li><strong>Weeks 0–2:</strong> P0 security quick wins and credential rotation; store-target check and Flutter upgrade; baseline metrics; 2–3 day audit on Verify items.</li>
+      <li><strong>Foundation:</strong> dio/secure storage/401 policy; CartNotifier; delete dead copies.</li>
+      <li><strong>New features only in modern shape:</strong> push, deep links, reorder use go_router + typed models + tests.</li>
+      <li><strong>Backend parallel:</strong> mobile v1 cart/home/list endpoints; app feature flags per endpoint.</li>
+      <li><strong>Touch god screens only when changing behaviour:</strong> extract payment adapters and PDP kit widgets incrementally.</li>
+      <li><strong>V2 decision:</strong> After Phase 2A metrics + payload baseline — not before.</li>
+    </ol>
+  </section>
+
+  <section id="pm-eng">
+    <h2><span class="num">18</span> PM + engineering alignment</h2>
+    <table>
+      <thead><tr><th>Topic</th><th>Product view</th><th>Engineering view</th><th>Agreed approach</th></tr></thead>
+      <tbody>
+        <tr><td>Kit selection</td><td>Kit Helper + AI wow</td><td>Deterministic rules first</td><td>Kit Helper in 2B; AI after rules + content index</td></tr>
+        <tr><td>V2 rewrite</td><td>“Modern app”</td><td>Parity trap; backend first</td><td>Hybrid; mobile API phase; data-driven V2 go/no-go</td></tr>
+        <tr><td>Performance</td><td>“Make it faster”</td><td>Payload + call count + slivers</td><td>Measure baseline; BFF + UI list fixes</td></tr>
+        <tr><td>AI</td><td>Marketing differentiator</td><td>Safety + RAG cost</td><td>Manuals/support RAG with guardrails; no gate DIY advice</td></tr>
+        <tr><td>Quality</td><td>Ship features</td><td>No checkout without E2E</td><td>Release gate on payment scenarios + crash-free target</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="arch">
+    <h2><span class="num">19</span> V1 vs target summary</h2>
+    <div class="compare">
+      <div class="card col-v1">
+        <h4>Today (V1)</h4>
+        <ul>
+          <li>Website API shapes</li>
+          <li>Business logic in large UI screens</li>
+          <li>Provider only for auth/home; cart local</li>
+          <li>old_cart echo; client kit pricing</li>
+          <li>Secrets / tokens patterns to harden</li>
+          <li>Almost no automated tests</li>
+          <li>Live and generating orders</li>
+        </ul>
+      </div>
+      <div class="card col-v2">
+        <h4>Target direction</h4>
+        <ul>
+          <li>Mobile BFF / slim DTOs</li>
+          <li>Clean feature modules + use cases</li>
+          <li>Riverpod or Bloc + shared cart state</li>
+          <li>go_router + dio + secure storage</li>
+          <li>Server-owned totals &amp; payment</li>
+          <li>Tests on cart/checkout/payment</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout">
+      <strong>Engineering recommendation:</strong> Evolve incrementally inside the current app for new features
+      (modern patterns on touched screens). Use measured baselines to decide whether a parallel Version 2
+      cutover is justified. Avoid rewriting every V1 detail (“parity trap”).
+    </div>
+  </section>
+
+  <!-- 17 -->
+  <section id="delivery">
+    <h2><span class="num">20</span> Delivery options</h2>
+    <table>
+      <thead>
+        <tr><th>Option</th><th>Meaning</th><th>Advantages</th><th>Limits</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>A. Improve current app</strong></td>
+          <td>Quick wins + targeted refactors + Phase 2 on V1</td>
+          <td>Starts immediately; lowest live-revenue risk</td>
+          <td>Root causes linger; each new feature stays harder</td>
+        </tr>
+        <tr>
+          <td><strong>B. Build Version 2</strong></td>
+          <td>Parallel app on mobile-first APIs; same store listing cutover</td>
+          <td>Fixes root causes; cleaner long-term platform</td>
+          <td>Needs backend first; higher cost; cutover risk</td>
+        </tr>
+        <tr>
+          <td><strong>C. Hybrid (recommended)</strong></td>
+          <td>Option A now; baseline; modular features that can move into V2</td>
+          <td>Value now; V2 decision rests on data</td>
+          <td>Some rework if V2 later changes patterns</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 9 -->
+  <section id="priorities">
+    <h2><span class="num">21</span> Initial priorities</h2>
+    <ol>
+      <li><strong>Stabilize &amp; secure</strong> — secrets off-device and exposed credentials rotated; secure token storage; redact logs; pay-button idempotency; payment E2E QA; store targets confirmed and Flutter upgraded.</li>
+      <li><strong>Measure baseline</strong> — cold-start calls, payloads, funnel, crash-free; close “Needs validation” items in a 2–3 day audit.</li>
+      <li><strong>Phase 2A growth</strong> — push + cart reminders, deep links, one-tap reorder, speed/comfort.</li>
+      <li><strong>Architecture foundation</strong> — cart state module, dio/secure storage, go_router for new flows, DI, env flavors, tests on cart/pricing/checkout.</li>
+      <li><strong>Mobile API / BFF</strong> — slim listing/PDP/home/cart contracts; server-owned pricing; stop <code>old_cart</code> echo (backend + app coordinated).</li>
+      <li><strong>Phase 2B conversion</strong> — Kit Helper, My Products, reviews, back-in-stock, sign-in, coupons, trade tools, wishlist completion as approved.</li>
+      <li><strong>AI / support</strong> — manuals RAG + smart search only after content pipeline and guardrails exist.</li>
+      <li><strong>V2 go / no-go</strong> — based on baseline metrics and Phase 2A results, not assumptions.</li>
+    </ol>
+  </section>
+
+  <section id="roadmap">
+    <h2><span class="num">22</span> Roadmap, release gates and ownership <span class="tag tag-rec" style="margin-left:8px;">Senior PM</span></h2>
+    <p class="muted">
+      Durations are indicative planning ranges, assuming a small dedicated team (two mobile engineers, one backend engineer, one QA engineer).
+      They are not a quote: re-estimate after the audit and backend scoping.
+    </p>
+    <h3>22.1 Waves and exit gates</h3>
+    <div style="overflow-x:auto;"><table>
+      <thead><tr><th>Wave</th><th>Scope</th><th>Indicative duration</th><th>Exit gate</th></tr></thead>
+      <tbody>
+        <tr><td>0. Stabilise and secure</td><td>P0 security fixes and credential rotation; pay-button guard; store targets confirmed; Flutter upgrade; alerts; baseline report; 2–3 day audit</td><td>2–4 weeks</td><td>Credentials rotated; no sensitive logging in release builds; targets confirmed; baseline published; audit items closed</td></tr>
+        <tr><td>1. Phase 2A and foundation</td><td>Push and cart reminders, deep links, one-tap reorder, speed and comfort; cart state module, dio and secure storage, go_router for new flows, flavours, CI, tests on cart, pricing and checkout</td><td>6–10 weeks</td><td>Push-to-order tracked; checkout regression suite green in CI; crash-free at or above target</td></tr>
+        <tr><td>2. Mobile API and conversion (Phase 2B)</td><td>Slim listing, product, home and cart contracts with the backend; Kit Helper, My Products, reviews, back-in-stock, sign-in, coupons, trade tools in the client's order</td><td>10–16 weeks, overlapping and backend-dependent</td><td>Payload and call budgets met; each feature's success measure reviewed</td></tr>
+        <tr><td>3. Support and AI (Phase 2C)</td><td>Chat or WhatsApp, manuals index, AI assistant pilot, smart search, recommendations</td><td>8–12 weeks per AI feature, after prerequisites</td><td>Wrong-answer rate and safety review passed; human hand-off tested</td></tr>
+      </tbody>
+    </table></div>
+    <h3>22.2 Version 2 go / no-go criteria</h3>
+    <p>A decision point follows wave 1. Version 2 is justified only if most of these hold:</p>
+    <ol>
+      <li>The baseline shows the payload and start-up budgets cannot be met by the mobile API work and targeted refactoring.</li>
+      <li>The time to deliver a new feature stays high even after the foundation work.</li>
+      <li>Checkout defects and crash trends do not improve after the P0 fixes and tests.</li>
+      <li>The client commits backend capacity, budget and a named product owner.</li>
+      <li>A parity matrix (Must, Should, Later) is agreed, so V2 does not copy every V1 detail.</li>
+    </ol>
+    <p class="muted">If the targets are met by the incremental route, stay on the hybrid path.</p>
+    <h3>22.3 Ownership (proposed RACI)</h3>
+    <div style="overflow-x:auto;"><table>
+      <thead><tr><th>Decision or activity</th><th>Client product owner</th><th>Client backend lead</th><th>Mobile lead (delivery team)</th><th>QA lead</th></tr></thead>
+      <tbody>
+        <tr><td>Phase 2 priorities and scope</td><td>A, R</td><td>C</td><td>C</td><td>I</td></tr>
+        <tr><td>API contracts and versioning</td><td>I</td><td>A, R</td><td>C</td><td>C</td></tr>
+        <tr><td>Payment gateway and credential changes</td><td>A</td><td>R</td><td>C</td><td>C</td></tr>
+        <tr><td>Customer-type pricing and trade rules matrix</td><td>A, R</td><td>C</td><td>C</td><td>I</td></tr>
+        <tr><td>Mobile architecture and standards</td><td>I</td><td>C</td><td>A, R</td><td>C</td></tr>
+        <tr><td>Release approval and staged rollout</td><td>A</td><td>C</td><td>R</td><td>R</td></tr>
+        <tr><td>UAT sign-off</td><td>A</td><td>C</td><td>C</td><td>R</td></tr>
+        <tr><td>AI content approval (manuals, answers)</td><td>A</td><td>R</td><td>C</td><td>C</td></tr>
+      </tbody>
+    </table></div>
+    <p class="muted">R = responsible, A = accountable, C = consulted, I = informed. Roles are proposals; the client names the people.</p>
+    <h3>22.4 Definition of done for every feature</h3>
+    <ul>
+      <li>Acceptance criteria pass on the customer-type by product matrix.</li>
+      <li>Analytics events are specified and verified; the success measure and its owner are named.</li>
+      <li>Tests are added and CI is green; accessibility is checked.</li>
+      <li>The feature sits behind a flag with a rollback path, and release notes are written.</li>
+    </ul>
+  </section>
+
+  
+
+  <!-- 10 -->
+  <section id="metrics">
+    <h2><span class="num">23</span> How we measure success</h2>
+    <table>
+      <thead>
+        <tr><th>Area</th><th>Metric</th><th>Proposed target</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Reliability</td><td>Crash-free sessions</td><td>99.5%+ (confirm vs Crashlytics baseline)</td></tr>
+        <tr><td>Performance</td><td>Cold-start API calls / payload size</td><td>Measure first; then set budgets (e.g. ≤2 composed home calls)</td></tr>
+        <tr><td>Payments</td><td>Duplicate-order rate / payment failure rate</td><td>Near-zero duplicates</td></tr>
+        <tr><td>Funnel</td><td>Cart → purchase (GA4)</td><td>Improve on measured baseline</td></tr>
+        <tr><td>Push</td><td>Opens → completed orders</td><td>Track recovered carts</td></tr>
+        <tr><td>Kit Helper / AI</td><td>Completion → ATC; wrong-kit returns; wrong-answer rate</td><td>Gate AI launch on quality thresholds</td></tr>
+        <tr><td>Support</td><td>Call/email volume; self-serve resolution</td><td>Downward trend after manuals assistant</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 11 -->
+  <section id="risks">
+    <h2><span class="num">24</span> Risks and dependencies</h2>
+    <table>
+      <thead><tr><th>Risk</th><th>Impact</th><th>Mitigation</th></tr></thead>
+      <tbody>
+        <tr><td>Backend / API work not ready when app work starts</td><td>Features and any V2 are blocked; the largest schedule risk</td><td>Agree API contracts early, use mock responses, keep backend one step ahead</td></tr>
+        <tr><td>Trying to do everything at once</td><td>Delays and cost growth</td><td>Client picks a priority list; each wave has a gate</td></tr>
+        <tr><td>Client inputs arrive late (rules, videos, warranty data, promotions)</td><td>Features stall</td><td>Owner and date for each input</td></tr>
+        <tr><td>Customer-type pricing and trade rules undocumented</td><td>Wrong prices and rework</td><td>Written rules matrix; rules live on the server only</td></tr>
+        <tr><td>AI gives a wrong or unsafe answer</td><td>Safety, trust and warranty exposure</td><td>Approved sources only, hand-off to staff, pre-launch testing</td></tr>
+        <tr><td>Current app and any future V2 drift apart</td><td>Duplicate work</td><td>Build new features as separate modules; keep a change log</td></tr>
+        <tr><td>Store and OS deadlines missed</td><td>Blocked updates</td><td>Yearly compliance calendar; confirm targets now</td></tr>
+        <tr><td>Refactoring large screens without tests</td><td>Regressions in checkout and payment</td><td>Write characterisation tests first; extract in small steps behind flags</td></tr>
+        <tr><td>Privacy and AI data handling (Australia)</td><td>Legal and trust exposure</td><td>Consent, retention and disclosure of overseas providers; client legal review</td></tr>
+        <tr><td>Plugins not ready for platform requirements (16 KB pages, new SDKs)</td><td>Blocked store updates</td><td>Review and replace plugins early; use the Play pre-launch report</td></tr>
+        <tr><td>Exposed credentials left active after the fix</td><td>Continued misuse risk from old app versions</td><td>Rotate and revoke once the server-side fix ships; force-update old versions</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="questions">
+    <h2><span class="num">25</span> Questions for the client</h2>
+    <ol>
+      <li>Approve security quick wins and a short audit of “Needs validation” payment/idempotency items?</li>
+      <li>Delivery route preference: current app only, Version 2, or hybrid?</li>
+      <li>Which Phase 2 features are in / out for the next contract window?</li>
+      <li>Which payment methods are live vs still needing device QA?</li>
+      <li>Is wishlist still a contracted deliverable?</li>
+      <li>Support channel: WhatsApp number or live chat tool?</li>
+      <li>Kit-matching rules, warranty, spare-parts lists, and install videos availability?</li>
+      <li>Written guest / retail / trade pricing rules for a single server-side matrix?</li>
+      <li>Staging API still required, or production-only?</li>
+      <li>Which AI features are of interest so content/indexing can start in time?</li>
+      <li>Who owns the PayPal and payment-gateway merchant accounts, so credentials can be rotated without disrupting live payments?</li>
+      <li>Who holds the Google Play and App Store accounts, and was a Play target-API extension requested?</li>
+      <li>Is a Version 2 start next year still planned, and in which budget window? (The report works either way.)</li>
+      <li>Is there a staging environment with payment sandboxes and a trade test account?</li>
+      <li>What are typical and peak order volumes (including seasonal peaks), so load tests use realistic targets?</li>
+      <li>What is the customers' device and network mix (from GA4), especially rural Android?</li>
+      <li>Which acquirer and PCI SAQ type apply to card payments?</li>
+      <li>Who is the legal contact for privacy, consent and AI disclosure?</li>
+      <li>Nominate product owner and backend/API lead.</li>
+    </ol>
+  </section>
+
+  <!-- 12 -->
+  <section id="next">
+    <h2><span class="num">26</span> Recommended next steps</h2>
+    <ol>
+      <li>Stakeholder review of this combined assessment.</li>
+      <li>Approve P0 security fixes on V1 (secrets, storage, logging, pay double-tap).</li>
+      <li>Rotate and revoke the exposed PayPal and payment-gateway credentials once the server-side fix is live.</li>
+      <li>Confirm store build targets and record the Flutter version; plan the upgrade to the latest stable.</li>
+      <li>Run 2–3 day verification audit on tagged items; capture performance baseline.</li>
+      <li>Freeze a short Phase 2A scope (push, deep links, reorder).</li>
+      <li>Workshop trade/retail rules and mobile API slim-DTO priorities with backend.</li>
+      <li>Only then produce a priced client proposal / SOW for the agreed route.</li>
+    </ol>
+    <div class="callout">
+      <strong>Bottom line:</strong> Automotion Plus already has a real mobile commerce product.
+      The opportunity now is to make it <em>safer, faster, easier to evolve</em>, and to add features
+      (and carefully scoped AI) that help customers pick the right kit and keep coming back —
+      without putting live revenue at risk.
+    </div>
+  </section>
+
+  <section id="source-map">
+    <h2><span class="num">27</span> How this report was built (source map)</h2>
+    <p class="muted">This master edition combines three documents and a four-role review. Section references point to the original documents.</p>
+    <div style="overflow-x:auto;"><table>
+      <thead><tr><th>Master section</th><th>Cursor audit</th><th>Claude documents</th><th>Gemini synthesis</th></tr></thead>
+      <tbody>
+        <tr><td>Summary and what the app does today</td><td>§1–2 (code-verified inventory)</td><td>§1–2</td><td>§1</td></tr>
+        <tr><td>Gaps and risks</td><td>§3 (evidence, line counts, file paths)</td><td>§3 (reasons and what changes in the app)</td><td>§3 (condensed tables)</td></tr>
+        <tr><td>What we can improve</td><td>§4</td><td>§4</td><td>§4</td></tr>
+        <tr><td>Customer features</td><td>§5</td><td>§6 (13-feature matrix)</td><td>§6 (11 features)</td></tr>
+        <tr><td>AI features</td><td>§6 (metrics, safeguards)</td><td>§7 (9 features, guardrails)</td><td>§7 (6 features)</td></tr>
+        <tr><td>Architecture, stack, API, payments, UI, migration</td><td>§7–16 (codebase)</td><td>§8 (stack gaps), §9 (AI-ready architecture)</td><td>§2 (layers and e-commerce rationale), §8</td></tr>
+        <tr><td>Backend requirements, mobile standards, performance and QA, roadmap and ownership</td><td>new in this edition</td><td>new in this edition</td><td>new in this edition</td></tr>
+        <tr><td>Delivery options, priorities, metrics</td><td>§17–19</td><td>§5, §10, §11</td><td>§5, §9</td></tr>
+        <tr><td>Risks</td><td>not covered</td><td>§12</td><td>not covered</td></tr>
+        <tr><td>Questions and next steps</td><td>§20–21</td><td>§13</td><td>§10</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Reconciliation notes</h3>
+    <ul>
+      <li><strong>Evidence first:</strong> where the Cursor audit confirmed a finding in code, it is tagged Confirmed; items from the Claude documents that the audit did not cover stay tagged Needs validation.</li>
+      <li><strong>Flutter version:</strong> the Gemini summary lists 3.50 as a latest stable; 3.50 is due in November 2026, so the latest stable is stated as 3.47.1.</li>
+      <li><strong>Completeness:</strong> the Gemini summary lists 11 Phase 2 features and 6 AI features; this report keeps all 13 and all 9, and adds risks, store compliance and credential rotation.</li>
+      <li><strong>Role review (31 October 2026):</strong> a senior product manager, backend engineer, Flutter developer and performance / QA engineer reviewed the report. It adds an at-a-glance summary, backend and API requirements, mobile engineering standards, performance budgets, a QA strategy, a roadmap with gates, V2 go / no-go criteria and ownership; one-tap reorder moved to Phase 2A so the phasing is consistent everywhere.</li>
+      <li><strong>Limits:</strong> nothing here has been run against the live code or backend. Budgets and durations are proposals to be confirmed after the baseline and backend scoping.</li>
+    </ul>
+  </section>
+
+  <section id="references">
+    <h2><span class="num">28</span> References</h2>
+    <p class="muted">Checked on 31 October 2026; versions and deadlines can change, so confirm before committing dates.</p>
+    <ul>
+      <li>Latest Flutter stable and release schedule: <a href="https://docs.flutter.dev/release/archive" target="_blank" rel="noopener">Flutter SDK archive</a></li>
+      <li>Android target API 36 requirement: <a href="https://support.google.com/googleplay/android-developer/answer/11926878" target="_blank" rel="noopener">Google Play Console Help</a></li>
+      <li>iOS 26 SDK requirement from 28 April 2026: <a href="https://appletreats.substack.com/p/apple-clarifies-upcoming-minimum" target="_blank" rel="noopener">Apple minimum SDK requirements (summary)</a></li>
+      <li>Android 16 KB page-size requirement for Flutter apps (dates have moved; confirm in Play Console): <a href="https://startdebugging.net/2026/08/fix-google-play-rejects-flutter-or-maui-app-for-16-kb-page-size/" target="_blank" rel="noopener">Fix: Play rejects a Flutter app for missing 16 KB support</a></li>
+      <li>AI in Flutter (Firebase AI Logic, Genkit Dart, AI Toolkit, GenUI alpha status): <a href="https://docs.flutter.dev/ai/create-with-ai.html" target="_blank" rel="noopener">Flutter: Create with AI</a></li>
+      <li>State management in 2026 (community guidance, not an official rule): <a href="https://pasqualepillitteri.it/en/news/1548/flutter-state-management-getx-provider-bloc-riverpod" target="_blank" rel="noopener">Flutter state management 2026</a></li>
+    </ul>
+  </section>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    Automotion Plus · Master Assessment, Flutter Architecture &amp; Growth Roadmap · 31 October 2026 ·
+    Codebase audit + strategy documents + architecture synthesis · Confidential
+  </div>
+</footer>
+
+</body>
+</html>

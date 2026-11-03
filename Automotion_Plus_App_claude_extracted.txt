@@ -1,0 +1,610 @@
+﻿Automotion Plus App – Current App Review, Improvement Plan, Phase 2 Features and AI Roadmap
+Oct 30, 2026 · @Piyush
+The live app works and should keep trading, but it has structural weaknesses in its APIs, checkout safety and code structure; this document lists each one with its reason and fix, then sets out the growth and AI features the client can deliver in the current app or in a future Version 2, whichever the client prefers.
+1. Executive summary
+Where we are: The current Flutter app (called V1 below) delivers the full commerce loop: browse, configure kits, cart, guest checkout, card / Google Pay / Apple Pay / PayPal payment, order history and tracking, trade (B2B) flow, and product manuals. Firebase Analytics and Crashlytics are in place.
+What the review found: V1 was built quickly by adapting the website's APIs and business flows. That was the right call for go-live, but it now causes heavy data payloads, business logic buried in very large screens, almost no automated tests, and security and payment-safety patterns that need hardening.
+What it means: None of this requires stopping V1. Most of the revenue-critical risks can be reduced with small changes to the live app, and the deeper causes can be fixed either step by step or through a rebuilt Version 2.
+Version 2 is an option, not a commitment: A rebuild on mobile-first APIs could start next year. The start date, scope and budget are not confirmed, so this document works whether or not V2 goes ahead.
+Phase 2 and AI features are a menu: Each feature below is marked with where it fits best (current app or V2). The client can choose the features and the delivery route that suit the business.
+Our recommendation: (1) Apply the quick wins and measure a baseline now. (2) Start with low-dependency growth features in the current app. (3) Decide on V2 later, using measured data instead of assumptions.
+2. Where the current app stands today
+Strengths: A complete, working purchase journey that is already producing orders; support for guest, retail and trade customers; four payment methods plus pay-later style flows; a working analytics and crash-reporting foundation.
+Why the weak points exist: They are the normal result of porting a website's APIs into a mobile app under time pressure. They are not signs of a failed app.
+How to read the tables below: Severity shows priority. Items marked Verify are common e-commerce risks that must be confirmed against the code in a short 2–3 day audit before they are treated as confirmed defects.
+3. Weak points in the current app, with reasons and improvements
+3.1 Architecture and code structure
+Severity
+Weak point
+Why it matters
+Improvement
+What changes in the app
+High
+Screens call services and storage directly; no domain / use-case layer
+Price, coupon, trade and guest rules sit inside screens, so changing one rule can break checkout
+Move rules into use-case classes behind repository interfaces, starting with cart and pricing
+Prices, buttons and totals stay consistent on every screen
+High
+Very large 'god screens' (payment and product detail run to thousands of lines)
+Every checkout or kit change risks regressions, especially in peak trading
+Split into small widgets and feature modules (auth, catalog, cart, checkout, payment, account)
+No visible change; fixes and features ship faster and more safely
+Medium
+State management incomplete; cart and checkout use local screen state
+Cart badge, multi-step checkout and customer-type rules drift out of sync
+One standard (Riverpod or Bloc) for cart, auth and customer type
+Cart badge and totals update instantly everywhere
+Medium
+Inconsistent repositories, little dependency injection, website JSON used directly as app models
+API changes ripple into the UI; business rules are hard to unit-test
+Typed data objects mapped to slim app models; dependency injection
+Fewer crashes from missing or renamed fields
+Medium
+Untyped data passed between screens (Map<String, dynamic>) and string-based routes
+Runtime crashes; risky refactoring
+Typed models and typed routes (go_router)
+Fewer crashes; dependable deep links
+3.2 API and data
+Severity
+Weak point
+Why it matters
+Improvement
+What changes in the app
+Critical
+APIs are shaped for the website: responses carry fields the app never shows (SEO, Google feed, web-only flags)
+Slower loads, more data use and more parsing on every product view; hurts conversion on weak mobile networks
+Slim mobile responses: listing (id, SKU, name, thumbnail, prices, sale and stock flags) and detail (only what the product page and kit options need)
+Faster lists and product pages, lower data use
+Critical
+Cart updates send the whole cart back to the server (old_cart pattern)
+Payload grows with cart size; fragile and slow for kit-heavy baskets
+Server-side cart session (cart_id) with add / update / remove changes only
+Faster add-to-cart, fewer cart errors
+High
+Home screen fires several overlapping catalogue calls at start-up
+Slower first screen and wasted data
+One composed home call, or a light shell with paginated product feeds
+Home screen appears faster
+Medium
+Guest and logged-in API contract is ambiguous (token attached only when present)
+Harder to protect account and payment endpoints from public catalogue endpoints
+Explicit public and authenticated endpoints
+No visible change; safer accounts
+3.3 Security and payments
+Severity
+Weak point
+Why it matters
+Improvement
+What changes in the app
+Critical (Verify)
+Payment-related secrets may be held on the device
+Risk of merchant credential exposure; fails modern payment security expectations
+Keep all secrets on the server; the app handles only payment tokens
+Same payment screens, safer behind the scenes
+High
+Sign-in tokens kept in standard preferences
+Session theft on a compromised device
+Platform secure storage; short-lived access token plus refresh token
+Customers stay signed in securely
+High
+Risk of card or payment data appearing in debug logs
+Privacy and PCI exposure
+Redact logs; remove sensitive logging from release builds; never log card numbers or CVV
+None visible
+Medium (Verify)
+No code obfuscation, certificate pinning or root / jailbreak checks
+API endpoints and business rules are easier to reverse-engineer
+Enable obfuscation and shrinking, certificate pinning and device-integrity checks
+None visible
+3.4 Checkout and data integrity (most revenue-critical)
+Severity
+Weak point
+Why it matters
+Improvement
+What changes in the app
+Critical (Verify)
+No order or payment idempotency
+A double-tap, timeout or app kill right after payment can create duplicate orders or 'paid but no order'
+One idempotency key per attempt; server creates the order; pay button disabled after the first tap
+One order per payment, even on poor signal
+High
+Payment logic repeated in normal checkout, freight / pay-later and My Orders > Pay Now; PayPal relies on detecting a WebView redirect
+One fix must be made in several places; redirect detection breaks silently if the gateway page changes
+One payment layer with an adapter per gateway; final payment status confirmed by the server (webhook), never by a redirect alone; PayPal create and capture done on the server
+Payment behaves the same from every entry point
+High (Verify)
+Server does not re-check price, stock and shipping at the final confirm step
+Customer sees one price and is charged another; out-of-stock orders
+Server recalculates everything at confirm; the app only displays amounts
+Totals always match the charge
+Medium (Verify)
+Checkout is not recovered after app kill, background or network loss
+Avoidable abandoned carts on unstable networks
+On relaunch, check the pending order and resume or show the result
+Customer returns to the right screen
+3.5 Release, compliance and operations
+Severity
+Weak point
+Why it matters
+Improvement
+What changes in the app
+High (Verify)
+No force-update or minimum-version gate; no remote config or feature flags
+A payment or API bug cannot be switched off without a store release; old versions stay in the field for months
+Firebase Remote Config for feature flags and forced updates
+Broken old versions can be retired; features can be switched off quickly
+High
+No common API error format, versioning or consistent pagination
+Each screen handles errors differently; backend changes silently break older app versions
+Shared error contract, versioned APIs, consistent pagination
+Clear, consistent error and empty states
+High (Verify)
+In-app account deletion and consent management
+Apple and Google policy and privacy law require it; can block a store release
+Add a delete-account flow and consent settings
+New option in account settings
+Medium
+Store and OS deadlines handled reactively (Android target API, edge-to-edge on Android 15+, iOS SDK minimums)
+Last-minute upgrades can block app updates
+A yearly compliance calendar
+None visible; updates are never blocked
+Medium (Verify)
+Crash monitoring exists but no alert owner and no API latency or error-rate dashboard
+Problems are found by customers instead of the team
+Named owner, alerts for crash rate and payment failures, API dashboard
+Faster fixes
+Medium (Verify)
+Accessibility, text scaling, dark mode, tablets and localisation not designed in
+Limits reach, store ratings and compliance
+Accessibility pass and responsive layouts
+Readable at large text sizes; works on tablets
+3.6 Quality and experience debt
+Severity
+Weak point
+Why it matters
+Improvement
+What changes in the app
+High
+Almost no automated tests for cart, pricing, checkout or payment
+Every release depends on manual QA, and regressions reach revenue flows late
+Unit tests for pricing, cart and coupons; widget tests; an end-to-end test from login to purchase
+Fewer regressions, more confident releases
+Medium
+Guest, retail, trade and special-product rules scattered across screens
+A wrong price or button erodes trust and creates support tickets
+One written rules matrix, enforced on the server
+Correct price and button for every customer type
+Medium
+Weak offline and retry handling; environment switching not fully flavour-driven
+Flaky networks; risk of releasing against the wrong environment
+Retry with backoff, clear offline messages, development / staging / production flavours
+A clear message instead of a silent failure
+Medium
+Dead or duplicate files; wishlist and social login are unfinished stubs
+Slower delivery and unclear completeness
+Remove dead code; finish or hide unfinished features
+Wishlist and social login either work or are not shown
+4. Quick wins for the current app (small, low-risk)
+These protect revenue now, work with or without Version 2, and give a measured baseline for any later decision. Effort: S = a few days, M = one to two weeks.
+Quick win
+Effort
+Benefit
+Move sign-in tokens to secure storage; remove sensitive logging from release builds
+S
+Closes the main security findings without a rewrite
+Disable the pay / place-order button after the first tap; reuse one order reference per attempt
+S
+Reduces duplicate orders immediately
+Add a force-update / minimum-version check
+S
+Lets the team retire broken versions
+Request resized images and thumbnails in lists
+S
+Faster lists, lower data use
+Set up crash-rate and payment-failure alerts with a named owner
+S
+Issues are found before customers report them
+Measure a baseline: API calls and payload size per screen, start-up time, funnel drop-offs
+S
+Proves any later improvement with numbers
+Confirm the app targets Android 16 (API 36), required by Google Play for updates since 31 August 2026 (an extension to 1 November 2026 was available on request), and builds with Xcode 26 and the iOS 26 SDK, required by Apple since 28 April 2026
+M
+Avoids a blocked store update
+Record the current Flutter and Dart versions, then upgrade to the latest stable release (3.47.1 with Dart 3.13.1 at the time of writing) on a separate branch, with regression tests on checkout and payment
+M
+Latest fixes and plugin support; avoids a rushed upgrade when a store or plugin deadline arrives
+5. Delivery options: current app, Version 2, or both
+The client decides the route. Every Phase 2 and AI feature in this document can be delivered under any option.
+Option
+What it means
+Advantages
+Limits and risks
+A. Improve the current app step by step
+Quick wins, targeted refactoring and new features added to V1
+Starts immediately; no parallel team; lowest risk to live revenue
+Root causes (website-shaped APIs, very large screens) remain, so each new feature costs more and stays harder to test
+B. Build Version 2
+New app on mobile-first APIs and a clean architecture, run in parallel and released through the same store listing
+Fixes root causes; faster, safer, testable platform; easier to add features later
+Needs backend / API work first; larger cost; risk of copying every V1 detail; cutover risk. Start date and scope are not agreed
+C. Hybrid (recommended)
+Option A now; use the measured baseline to decide V2 scope; build new features as separate modules that can move into V2
+Value now, and the V2 decision rests on data
+Some rework if V2 later changes the patterns
+If V2 goes ahead, the plan is: discovery and baseline, freeze the mobile API contracts, build the commerce core (catalogue, product and kits, cart, checkout, payment), then account and trade, quality gates, growth features, and a staged cutover (5%, 20%, 50%, 100%) with a rollback plan.
+6. Phase 2 features without AI
+These proven features bring customers back, help them choose the right kit and make repeat buying easy. Effort: Small = a few days, Medium = one to two weeks, Larger = several weeks including backend work. Phases are suggestions; final timing follows backend scoping.
+#
+Feature
+What the customer gets (APC example)
+What the business gains
+Effort
+Phase
+Where it fits
+1
+Push notifications and cart reminders
+A next-day message: 'Your solar Dial-A-Gate kit is still in your cart'; order-shipped and sale alerts
+Lost carts return as sales at no advertising cost; fewer 'where is my order?' calls
+Medium
+2A
+Current app; backend must trigger reminders
+2
+Back-in-stock and price-drop alerts
+Tap 'Notify me' on an out-of-stock sensor or remote and get a message when it returns
+Sales lost to 'out of stock' are kept
+Medium
+2B
+Current app; backend must send stock and price events
+3
+One-tap reorder
+An installer reorders the same remotes and sensors from order history in one tap
+More repeat orders, especially from trade customers
+Small
+2B
+Current app; server must re-check price and stock
+4
+Ratings and reviews with photos
+A farm gate kit page shows a 4.5 rating and photos from real installs
+Better conversion on high-value kits; honest feedback improves descriptions
+Larger
+2B
+Current app; needs reviews API, moderation, photo storage
+5
+Kit Helper (guided questions)
+Answer gate type, length, solar or mains, safety sensor, and see matching kits with options pre-selected
+Fewer wrong-kit orders, returns and pre-sale questions
+Medium
+2B
+Current app; needs the client's kit-matching rules
+6
+My Products (after-purchase hub)
+Manual, warranty details and spare parts for each product bought
+Customers keep using the app; spare-parts sales grow
+Medium
+2B
+Current app; needs warranty and spare-parts data
+7
+Install videos
+A video on setting limit switches, linked from the manual
+Fewer support calls and installation mistakes
+Small
+2B
+Current app; client supplies videos
+8
+Google and Apple sign-in
+Sign up in seconds with no password
+More registered customers to reach with offers
+Small
+2B
+Current app; needs account-linking and trade-account rules (Apple normally requires Sign in with Apple when other social logins are offered)
+9
+Deep links
+A WhatsApp or email link opens the exact kit in the app
+Campaigns land on the product and can be measured
+Small
+2A
+Current app; needs access to the website domain
+10
+Coupons, promo codes and referrals
+A friend gets a first-kit discount and the referrer gets a reward
+New customers through word of mouth, cheaper than ads
+Medium
+2B
+Current app if the server validates codes; simpler on V2
+11
+Trade (B2B) tools
+Quick order by SKU, bulk ordering, invoice download, credit-limit view
+Stronger trade channel and repeat orders
+Larger
+2B
+Needs backend work; cleaner on V2 trade APIs
+12
+Live chat or WhatsApp support
+A chat button beside 'Call Us' for pre-sale questions
+Questions answered while the customer is still deciding
+Medium
+2C
+Current app; client sets up the channel
+13
+Speed and comfort
+Image caching, offline cart and dark mode for weak-signal sites
+Fewer drop-offs and better store ratings
+Medium
+2A, ongoing
+Caching and dark mode: current app; offline cart must be designed with the cart model
+Dependencies and client inputs: feature approval; the support channel (WhatsApp number or chat tool); promotion and referral rules (discount type, who qualifies, stacking with trade prices); install videos, warranty details and spare-parts lists; kit-matching rules for Kit Helper; website domain access for deep links.
+Recommended first picks: push and cart reminders, deep links and One-Tap Reorder, because they are quick to build and show results fast.
+7. AI features
+AI features add the most value once the basics exist: clean product data, working push and analytics, and structured manuals. Each AI feature below lists what it needs so the client can see the order of work.
+#
+AI feature
+What it does (APC example)
+What the business gains
+What it needs
+Effort / phase
+1
+Product and install assistant
+A chat that answers from approved manuals and specs: 'Will this kit work with a 5 m swing gate?' It shows its source and hands over to staff when unsure
+Fewer pre-sale and support calls; faster decisions
+Manuals and specs cleaned and indexed; backend AI service; guardrails
+Larger · 3A
+2
+AI Kit Advisor
+The customer describes the gate in their own words; the AI asks follow-up questions and recommends kits with options pre-selected
+Fewer wrong-kit orders; higher conversion on expensive kits
+The Kit Helper rules (feature 5) and product attributes
+Medium to Larger · 3A
+3
+Smart search
+Handles typos, plain-language queries ('solar opener for sliding gate') and part numbers
+Customers find products instead of leaving
+A search index; clean catalogue data
+Medium · 3A
+4
+Troubleshooting guide
+'My gate stops halfway' returns steps from the manual with links to install videos, then escalates to support
+Fewer support calls; fewer installation mistakes
+Manual content and install videos (feature 7)
+Medium · 3B
+5
+Personalised recommendations
+Suggests spares and accessories for a purchased kit, shown in My Products and on the cart
+Higher order value and spare-parts sales
+Order history, My Products, analytics events
+Medium · 3B
+6
+Review summaries and content tools
+A short summary of a product's reviews; staff-reviewed draft descriptions and translations
+Faster content work; clearer product pages
+Reviews feature (feature 4); a staff approval step
+Small to Medium · 3B
+7
+Personalised push timing and wording
+Chooses the best time and message for a reminder based on behaviour
+Higher open and order rates
+Push (feature 1) and analytics
+Medium · 3B
+8
+Support triage
+Sorts incoming chat and WhatsApp messages and drafts replies for staff to approve
+Faster replies with the same team
+Chat channel (feature 12)
+Medium · 3C
+9
+Photo-based help
+The customer uploads a photo of the gate and gets a suggested gate type and kit for staff to confirm
+Easier choice for uncertain customers
+An image model and staff review; treat as an experiment
+Larger · 3C
+Guardrails for AI in this business
+Safety first: Gates and openers are safety-critical. The AI answers only from approved manuals and product data, never gives its own electrical or structural instructions, and always shows the source document.
+Human hand-off: When confidence is low, or the question involves safety, warranty or a complaint, the app offers a call or chat with the team.
+Privacy: No payment details or unnecessary personal data are sent to the AI service; customers are told when they are talking to an AI.
+Quality check before launch: Test with a set of real customer questions and measure wrong-answer rate before going live.
+Cost control: Usage limits, caching of common answers, and a graceful fallback to normal search or support if the AI service is unavailable.
+8. Technology stack: gaps today and how we align with current Flutter practice
+The app runs on a workable Flutter base but lacks several pieces of the 2026 Flutter stack; the table shows each gap, why it matters and the action that closes it. Entries marked 'confirm' are not recorded in the review and must be checked against the code first.
+Area
+Current app (from the review)
+Current practice (2026)
+Why the gap matters
+Alignment action
+Where
+Flutter and Dart version
+Not recorded: confirm
+Latest stable is 3.47.1 with Dart 3.13.1 (August 2026); 3.50 is due in November 2026; teams run the newest patch of a stable release
+Older SDKs miss fixes and can block plugin and store updates
+Record the version; upgrade on a branch; handle the Material / Cupertino package split and deprecations; regression-test checkout
+Current app
+Store build targets
+Handled reactively
+Android 16 (API 36) for Play updates; Xcode 26 and the iOS 26 SDK for App Store uploads
+A missed deadline blocks every update, including security fixes
+Confirm targets now; keep a yearly compliance calendar
+Current app
+State management
+Local screen state for cart and checkout; shared providers mainly for sign-in and home
+Riverpod 3 as the default for new apps; Bloc where a team already uses it
+Cart, sign-in and customer type drift out of sync; logic is hard to test
+Pick one; adopt feature by feature, starting with cart and sign-in
+Current app (gradual) or V2
+Navigation
+String routes and untyped arguments
+go_router with typed routes and deep links
+Push taps, campaign links and payment returns cannot land reliably
+Move to go_router; it is the first prerequisite for deep links and push
+Current app (gradual) or V2
+Data models
+Website JSON used as app models; Map<String, dynamic>
+Typed immutable models (freezed 3 with json_serializable)
+Crashes on missing or renamed fields
+Typed models for new and touched screens
+Current app (gradual) or V2
+Networking
+No common error contract, versioning or retry (review)
+One HTTP client (dio) with interceptors for token refresh, retry and redacted logging
+Every screen handles failures differently
+One client and one error format, agreed with the backend
+Current app
+Secure storage
+Tokens in standard preferences
+Platform secure storage (flutter_secure_storage) for tokens
+Session theft on compromised devices
+Move tokens (quick win)
+Current app
+Release control
+No force-update, remote config or flags
+Firebase Remote Config, build flavours, staged rollouts
+A bad release cannot be switched off
+Add Remote Config and staged rollout
+Current app
+Testing and CI
+Almost no automated tests
+Unit, widget and integration tests; CI gates on lint, tests and build
+Regressions reach revenue flows
+Test cart, pricing and checkout first; add CI gates
+Current app
+Observability
+Crashlytics, but no alert owner or API dashboards
+Crash and performance monitoring with alerts and a named owner
+Customers find problems before the team does
+Alerts and dashboards (quick win)
+Current app
+Push and deep links
+Not present
+Firebase Cloud Messaging with go_router deep links
+Needed for reminders, campaigns and AI-personalised messages
+Phase 2A
+Current app
+AI-assisted development
+Not part of the workflow: confirm
+Dart and Flutter MCP server and AI coding tools, used under normal human code review
+Faster refactoring and test writing; no change for customers
+Optional; use for tests and migrations with normal review
+Team process
+How we align without stopping V1
+Stabilise first (weeks, not months): upgrade to the latest stable Flutter, confirm store targets, apply the quick wins and measure the baseline.
+Build new work the modern way inside the current app: each new feature (push, reorder, reviews, chat) uses Riverpod or Bloc, go_router, typed models and tests. Old screens are migrated only when they are touched, so there is no big-bang rewrite.
+Decide on Version 2 with data: if V2 is approved, the same stack becomes its foundation and the new feature modules move across. If not, the current app still reaches the modern stack screen by screen.
+Lock the final choices in a short Foundation step: Riverpod or Bloc, and exact package versions, are chosen once for the whole team.
+9. AI-ready architecture: what is missing today and how we add it
+The current app has no AI layer, and several prerequisites are missing; AI features should be built on these foundations instead of being bolted on.
+Prerequisite
+Today
+What we add
+Clean product and kit data
+Website-shaped APIs; kit options buried in long responses
+Slim mobile APIs and structured kit attributes (gate type, length, power supply, sensors) so answers rest on facts
+Manuals and specs as searchable knowledge
+Manuals are PDFs shown to the customer
+Extract, clean and index manuals and specs, with versions; every answer cites its source page
+AI service layer
+None
+A backend gateway with guardrails, logging, usage caps and a fallback to normal search or support
+Safety and hand-off
+None
+Answers from approved sources only; low-confidence and safety questions go to a call or chat with the team
+Chat and rich-answer screens
+None
+A chat screen built from Flutter AI Toolkit widgets; product cards inside answers; GenUI piloted later
+Analytics and evaluation
+GA4 and Crashlytics; no AI events
+Events for question asked, answer helpful and hand-off; a test set of real customer questions; wrong-answer rate reviewed before launch and monthly after
+Privacy and consent
+Consent management not yet verified
+In-app consent and account deletion; no payment or unnecessary personal data sent to the AI; clear AI disclosure
+Push and deep links
+None
+Phase 2A features that personalised messages and answer links depend on
+Technology options for AI in a Flutter app
+Backend AI service (our recommendation for product advice): the app talks only to APC's own server, which retrieves answers from approved manuals and specs, applies guardrails, logs usage and caps cost. APC keeps control of safety, data and the choice of model provider.
+Firebase AI Logic (client SDK): Flutter's documentation lists it as the official way to use Gemini and Imagen directly from the app, with the Gemini Developer API or Vertex AI behind it. It needs no server code and suits low-risk features such as review summaries, but it ties the feature to Google's models and gives less control over multi-step logic.
+Genkit Dart: an open-source, model-agnostic framework for typed AI flows and tools. It can run on a server and be called from Flutter, which suits pipelines such as manual search followed by an answer.
+Flutter AI Toolkit: pre-built chat widgets for a faster start on the chat screen.
+GenUI SDK: lets an AI answer with real app widgets (product cards, kit comparisons) instead of text. Flutter's documentation marks it as alpha and likely to change, so use it only as a pilot.
+For APC we suggest a backend service with retrieval over approved manuals for the assistant and advisor, Firebase AI Logic only for low-risk helpers, and a GenUI pilot once it matures. This is our engineering recommendation, to be confirmed in the Foundation step.
+10. Suggested sequencing
+Dates are not fixed because the Version 2 decision is open and timing follows backend scoping. The order below holds under any option.
+Wave
+Content
+Gate to move on
+0. Start now (current app)
+Quick wins from section 4, including the Flutter upgrade and the store-compliance check; baseline measurements; 2–3 day audit of the Verify items
+Baseline numbers collected; audit results shared
+1. Phase 2A
+Push and cart reminders, deep links, speed and comfort, e-commerce analytics events
+Opens and recovered carts tracked
+2. Phase 2B
+One-Tap Reorder, back-in-stock alerts, reviews, Kit Helper, My Products, install videos, sign-in, coupons, trade tools (client picks the order)
+Each feature's own success measure reviewed
+3. Phase 2C and AI
+Chat or WhatsApp support, then AI features 1–9 in the order that matches their prerequisites
+Quality check and safety review passed
+Decision point
+Go or no-go on Version 2, scoped from the baseline and from how the first waves performed
+Client approval
+11. How we will measure results
+Area
+What we track
+Speed and reliability
+API calls at start-up, payload size per screen, start-up time, crash-free sessions (proposed target 99.5% or higher)
+Payments
+Payment failure rate and duplicate orders (target: near zero duplicates)
+Push and cart reminders
+Messages opened, then orders completed
+Reorder
+Share of orders placed with Reorder; repeat-purchase rate
+Reviews
+Conversion on products with reviews versus without
+Kit Helper and AI Kit Advisor
+Completions, then add-to-cart; returns for the wrong kit
+Coupons and referrals
+Codes used; new customers from referrals
+Chat, videos and AI assistant
+Support calls and emails over time; share of questions resolved without staff; wrong-answer rate
+Business
+Cart-to-purchase conversion, tracked in the GA4 funnel
+Targets are proposals until the baseline is measured.
+12. Risks and dependencies
+Risk
+Impact
+Mitigation
+Backend / API work not ready when app work starts
+Features and V2 are blocked; the largest schedule risk
+Agree API contracts early, use mock responses, keep backend one step ahead
+Trying to do everything at once
+Delays and cost growth
+Client picks a priority list; each wave has a gate
+Client inputs arrive late (rules, videos, warranty data, promotions)
+Features stall
+Owner and date for each input
+Customer-type pricing and trade rules undocumented
+Wrong prices and rework
+Written rules matrix; rules live on the server only
+AI gives a wrong or unsafe answer
+Safety, trust and warranty exposure
+Approved sources only, hand-off to staff, pre-launch testing
+Current app and any future V2 drift apart
+Duplicate work
+Build new features as separate modules; keep a change log
+Store and OS deadlines missed
+Blocked updates
+Yearly compliance calendar
+13. Decisions and inputs we need from the client
+Approve the quick wins (section 4) and the 2–3 day audit of the Verify items.
+Choose the delivery route: current app only, Version 2, or hybrid. A decision on V2 can wait until the baseline is measured.
+Select the Phase 2 features and their order; we suggest starting with push and cart reminders, deep links and One-Tap Reorder.
+Say which AI features interest the business, so the data and content they depend on can be prepared in time, and approve the technology alignment plan (section 8) and the AI-ready architecture (section 9).
+Name a product owner and a backend / API contact.
+Confirm the support channel, promotion and referral rules, and supply videos, warranty details and spare-parts lists.
+Share any written pricing rules for guest, retail and trade customers.
+14. Notes
+Effort figures are rough guides. Items marked Verify are common risks to be confirmed in the short audit, not confirmed defects. Version 2 dates and cost are not set and depend on the client's decision and on backend scoping.
+15. Sources
+Checked on 30 October 2026; versions and deadlines can change, so confirm before committing dates.
+Latest Flutter stable release and 2026 release schedule: Flutter versions (Shorebird) and Flutter SDK archive
+Android target API 36 requirement: Google Play Console Help
+iOS 26 SDK requirement from 28 April 2026: Apple minimum SDK requirements
+AI in Flutter (Firebase AI Logic, Genkit Dart, AI Toolkit, GenUI alpha status): Flutter: Create with AI
+State management and routing practice in 2026 (community guidance, not an official rule): Flutter state management 2026
+
