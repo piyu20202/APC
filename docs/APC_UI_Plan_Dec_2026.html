@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Automotion Plus – UI Plan, December 2026</title>
+<style>
+  :root {
+    --primary: #151D51;
+    --bg: #F5F7FB;
+    --card: #FFFFFF;
+    --text: #222;
+    --muted: #555;
+    --border: #E2E6EF;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 28px 32px;
+  }
+  header h1 { margin: 0 0 6px; font-size: 22px; font-weight: 600; }
+  header p { margin: 0; opacity: 0.9; font-size: 14px; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+  .note {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    font-size: 14px;
+  }
+  th {
+    background: #EEF1F8;
+    color: var(--primary);
+    font-weight: 600;
+  }
+  tr:last-child td { border-bottom: none; }
+  td.hours, th.hours { white-space: nowrap; text-align: right; }
+  tfoot td { font-weight: 600; background: #F8F9FC; }
+  .week { white-space: nowrap; font-weight: 600; color: var(--primary); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Automotion Plus – UI Plan, December 2026</h1>
+  <p>Tablet support for the shopping flow · Android and iOS · 20 hours</p>
+</header>
+<main>
+  <p class="note">This month covers the shopping flow only: home, product list, search, product detail, cart, checkout and payment. The app currently stays in portrait. Tablet portrait and landscape will be enabled for these screens. Login, profile, orders and the chat sample are January 2027.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Week</th>
+        <th>Screen</th>
+        <th>Work</th>
+        <th class="hours">Hours</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="week">Week 1</td>
+        <td>App-wide</td>
+        <td>Remove the portrait-only lock so a tablet can use portrait and landscape. Set a maximum content width so layouts do not stretch on a large screen.</td>
+        <td class="hours">4</td>
+      </tr>
+      <tr>
+        <td class="week">Week 1</td>
+        <td>Home</td>
+        <td>Use 2–3 product columns on a tablet and 1–2 on a phone. Text must not be cut off.</td>
+        <td class="hours">3</td>
+      </tr>
+      <tr>
+        <td class="week">Week 2</td>
+        <td>Product list and search</td>
+        <td>Phone grid stays at 2 columns. Tablet uses 3–4. Search bar and filters stay inside the screen width.</td>
+        <td class="hours">4</td>
+      </tr>
+      <tr>
+        <td class="week">Week 2</td>
+        <td>Product detail</td>
+        <td>Image, price and add-to-cart stay on screen in tablet portrait and landscape.</td>
+        <td class="hours">3</td>
+      </tr>
+      <tr>
+        <td class="week">Week 3</td>
+        <td>Cart and checkout</td>
+        <td>Totals and form fields wrap on a small iPhone and on a tablet. Mobile, landline and postcode fields are not cut off.</td>
+        <td class="hours">3</td>
+      </tr>
+      <tr>
+        <td class="week">Week 3</td>
+        <td>Payment</td>
+        <td>Price details stay inside the card in portrait and landscape.</td>
+        <td class="hours">2</td>
+      </tr>
+      <tr>
+        <td class="week">Week 4</td>
+        <td>Test</td>
+        <td>Check one Android phone, one Android tablet, one small iPhone and one iPad, in portrait and landscape.</td>
+        <td class="hours">1</td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="3">Total</td>
+        <td class="hours">20</td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <p class="note">Not in December: login, signup, categories, wishlist, profile, my orders, drawer, manuals, trader screens, and the chat bot sample.</p>
+</main>
+</body>
+</html>

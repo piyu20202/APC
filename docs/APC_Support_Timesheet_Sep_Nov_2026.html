@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Automotion Plus – Support Timesheet (Sep–Nov 2026)</title>
+<style>
+  :root {
+    --primary: #151D51;
+    --bg: #F5F7FB;
+    --card: #FFFFFF;
+    --text: #222;
+    --muted: #555;
+    --border: #E2E6EF;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 28px 32px;
+  }
+  header h1 { margin: 0 0 6px; font-size: 22px; font-weight: 600; }
+  header p { margin: 0; opacity: 0.9; font-size: 14px; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+  .note {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    font-size: 14px;
+  }
+  th {
+    background: #EEF1F8;
+    color: var(--primary);
+    font-weight: 600;
+  }
+  tr:last-child td { border-bottom: none; }
+  td.hours, th.hours, td.fee, th.fee { white-space: nowrap; text-align: right; }
+  tfoot td { font-weight: 600; background: #F8F9FC; }
+  .month { white-space: nowrap; font-weight: 600; color: var(--primary); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Automotion Plus App – Support Timesheet</h1>
+  <p>Standby support · September to November 2026 · Up to 20 hours per month · INR 15,000 per month</p>
+</header>
+<main>
+  <p class="note">Retainer covers urgent app changes and support, up to 20 hours each month. Hours below are the work completed in that month.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Month</th>
+        <th>Task</th>
+        <th class="hours">Hours</th>
+        <th>Work done</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="month">September 2026</td>
+        <td>Guest checkout and account creation</td>
+        <td class="hours">12</td>
+        <td>Guest can add to cart and check out. “Create an account” checkbox with password. <code>create_account</code> and <code>password</code> sent with the order. After a guest order, My Orders goes to login and Continue Shopping returns to home as guest. Empty guest cart shows the account-required screen.</td>
+      </tr>
+      <tr>
+        <td class="month">September 2026</td>
+        <td>Payment page and shipping display fixes</td>
+        <td class="hours">8</td>
+        <td>Price text no longer overflows the card on small iPhones. Shipping cost matches between Price Details and the bottom banner.</td>
+      </tr>
+      <tr>
+        <td class="month">October 2026</td>
+        <td>Checkout validation and special product pricing</td>
+        <td class="hours">12</td>
+        <td>Mobile must start with 04 and be 10 digits. Landline 8 digits. One of mobile or landline is required. Postcode 2–4 digits. <code>special_product = 1</code> shows only the special price on listing, search, detail and cart; strike price is hidden.</td>
+      </tr>
+      <tr>
+        <td class="month">October 2026</td>
+        <td>Firebase Analytics and Crashlytics</td>
+        <td class="hours">8</td>
+        <td>Analytics on Android and iOS (minimum iOS 15): view item, add/remove cart, list view, search, checkout, shipping, purchase, login, sign up and guest, with SKU, product name and price. Crashlytics crash reporting.</td>
+      </tr>
+      <tr>
+        <td class="month">November 2026</td>
+        <td>Analytics upload fix on Android 13+</td>
+        <td class="hours">10</td>
+        <td>Release builds still send events after the advertising-ID permission was removed. Checked on a release APK outside the Play Store.</td>
+      </tr>
+      <tr>
+        <td class="month">November 2026</td>
+        <td>Product SKU report for the client</td>
+        <td class="hours">10</td>
+        <td>Google Analytics Explore report: Item ID (SKU), Item name and items added to cart, so the client can see which product was added and how often.</td>
+      </tr>
+    </tbody>
+  </table>
+
+</main>
+</body>
+</html>
