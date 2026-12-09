@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../services/user_role_service.dart';
+import '../../layout/app_layout.dart';
 
 class RegisterTraderUserPage extends StatefulWidget {
   const RegisterTraderUserPage({super.key});
@@ -109,18 +110,21 @@ class _RegisterTraderUserPageState extends State<RegisterTraderUserPage> {
         ),
         iconTheme: const IconThemeData(color: Colors.black),
       ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24.0, 24.0, 24.0, 40.0),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+      body: AppLayout.constrainWidth(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24.0, 24.0, 24.0, 40.0),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                 // Title
                 const Center(
                   child: Text(
                     'Register as Trade User',
+                    softWrap: true,
+                    textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
@@ -411,6 +415,7 @@ class _RegisterTraderUserPageState extends State<RegisterTraderUserPage> {
               ],
             ),
           ),
+        ),
         ),
       ),
     );

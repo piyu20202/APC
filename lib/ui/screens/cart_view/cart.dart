@@ -14,6 +14,7 @@ import '../../../providers/auth_provider.dart';
 import '../drawer_view/drawer.dart';
 import '../widget/app_state_view.dart';
 import '../widget/cart_item_card.dart';
+import '../../layout/app_layout.dart';
 
 class CartPage extends StatefulWidget {
   const CartPage({super.key});
@@ -77,59 +78,61 @@ class _CartPageState extends State<CartPage> {
       ),
       body: showGuestAccountRequired
           ? _buildGuestAccountRequiredBody()
-          : RefreshIndicator.adaptive(
-              onRefresh: _onRefreshCart,
-              child: _isLoading
-                  ? const CustomScrollView(
-                      physics: AlwaysScrollableScrollPhysics(),
-                      slivers: [
-                        SliverFillRemaining(
-                          hasScrollBody: false,
-                          child: AppStateView(state: AppViewState.loading),
-                        ),
-                      ],
-                    )
-                  : (_errorMessage != null)
-                  ? CustomScrollView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      slivers: [
-                        SliverFillRemaining(
-                          hasScrollBody: false,
-                          child: AppStateView(
-                            state: AppViewState.error,
-                            title: 'Unable to load cart',
-                            message: _errorMessage,
-                            primaryActionLabel: 'Retry',
-                            onPrimaryAction: _loadCartItems,
+          : AppLayout.constrainWidth(
+              child: RefreshIndicator.adaptive(
+                onRefresh: _onRefreshCart,
+                child: _isLoading
+                    ? const CustomScrollView(
+                        physics: AlwaysScrollableScrollPhysics(),
+                        slivers: [
+                          SliverFillRemaining(
+                            hasScrollBody: false,
+                            child: AppStateView(state: AppViewState.loading),
                           ),
-                        ),
-                      ],
-                    )
-                  : (cartItems.isEmpty)
-                  ? CustomScrollView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      slivers: [
-                        SliverFillRemaining(
-                          hasScrollBody: false,
-                          child: AppStateView(
-                            state: AppViewState.empty,
-                            title: 'Your cart is empty',
-                            message:
-                                'Looks like you have not added anything to the cart. Go ahead & explore categories',
-                            primaryActionLabel: 'Continue Shopping',
-                            onPrimaryAction: () {
-                              NavigationService.instance.switchToTab(0);
+                        ],
+                      )
+                    : (_errorMessage != null)
+                    ? CustomScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        slivers: [
+                          SliverFillRemaining(
+                            hasScrollBody: false,
+                            child: AppStateView(
+                              state: AppViewState.error,
+                              title: 'Unable to load cart',
+                              message: _errorMessage,
+                              primaryActionLabel: 'Retry',
+                              onPrimaryAction: _loadCartItems,
+                            ),
+                          ),
+                        ],
+                      )
+                    : (cartItems.isEmpty)
+                    ? CustomScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        slivers: [
+                          SliverFillRemaining(
+                            hasScrollBody: false,
+                            child: AppStateView(
+                              state: AppViewState.empty,
+                              title: 'Your cart is empty',
+                              message:
+                                  'Looks like you have not added anything to the cart. Go ahead & explore categories',
+                              primaryActionLabel: 'Continue Shopping',
+                              onPrimaryAction: () {
+                                NavigationService.instance.switchToTab(0);
 
-                              final navigator = Navigator.of(context);
-                              if (navigator.canPop()) {
-                                navigator.popUntil((route) => route.isFirst);
-                              }
-                            },
+                                final navigator = Navigator.of(context);
+                                if (navigator.canPop()) {
+                                  navigator.popUntil((route) => route.isFirst);
+                                }
+                              },
+                            ),
                           ),
-                        ),
-                      ],
-                    )
-                  : _buildCartWithItems(),
+                        ],
+                      )
+                    : _buildCartWithItems(),
+              ),
             ),
     );
   }
@@ -1204,22 +1207,28 @@ class _CartPageState extends State<CartPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Total',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black,
+              const Expanded(
+                child: Text(
+                  'Total',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black,
+                  ),
                 ),
               ),
-              Text(
-                '\$${total.toStringAsFixed(2)}',
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black,
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  '\$${total.toStringAsFixed(2)}',
+                  textAlign: TextAlign.right,
+                  softWrap: true,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black,
+                  ),
                 ),
               ),
             ],

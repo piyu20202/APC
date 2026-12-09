@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 import '../../../core/network/api_endpoints.dart';
+import '../../layout/app_layout.dart';
 
 /// PayPal JS SDK WebView — SDD Section 4.2 (With URL Console Log)
 class PaymentWebView extends StatefulWidget {
@@ -214,14 +215,18 @@ class _PaymentWebViewState extends State<PaymentWebView> {
               ),
           ],
         ),
-        body: Stack(
-          children: [
-            WebViewWidget(controller: _controller),
-            if (_isLoading)
-              const Center(
-                child: CircularProgressIndicator(color: Color(0xFF003087)),
-              ),
-          ],
+        body: AppLayout.constrainWidth(
+          child: SizedBox.expand(
+            child: Stack(
+              children: [
+                WebViewWidget(controller: _controller),
+                if (_isLoading)
+                  const Center(
+                    child: CircularProgressIndicator(color: Color(0xFF003087)),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );

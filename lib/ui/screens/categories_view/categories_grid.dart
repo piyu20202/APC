@@ -7,6 +7,7 @@ import 'subcategory_page.dart';
 import '../productlist_view/productlist.dart';
 import '../widget/category_tile.dart';
 import '../webview_view/webview_page.dart';
+import '../../layout/app_layout.dart';
 
 class CategoriesGridScreen extends StatefulWidget {
   const CategoriesGridScreen({super.key});
@@ -68,7 +69,7 @@ class _CategoriesGridScreenState extends State<CategoriesGridScreen> {
         iconTheme: const IconThemeData(color: Colors.black),
         elevation: 0,
       ),
-      body: _buildBody(),
+      body: AppLayout.constrainWidth(child: _buildBody()),
     );
   }
 
@@ -108,44 +109,54 @@ class _CategoriesGridScreenState extends State<CategoriesGridScreen> {
       );
     }
 
-    final screenWidth = MediaQuery.of(context).size.width;
-    final bool isTablet = screenWidth > 600;
-    final int crossAxisCount = isTablet ? 3 : 2;
-    
-    // Relative padding and spacing
-    final horizontalPadding = (screenWidth * 0.04).clamp(12.0, 20.0);
-    final gridSpacing = (screenWidth * 0.04).clamp(12.0, 16.0);
-    
-    // Dynamic height calculation for childAspectRatio to avoid overflow
-    final itemWidth = (screenWidth - (horizontalPadding * 2) - (gridSpacing * (crossAxisCount - 1))) / crossAxisCount;
-    final double labelFontSize = (screenWidth * 0.035).clamp(11.0, 14.0);
-    final double textAreaHeight = (labelFontSize * 1.2 * 2) + 16;
-    final itemHeight = itemWidth + textAreaHeight;
-    final childAspectRatio = itemWidth / itemHeight;
-
     return Container(
       color: Colors.white,
       child: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-          child: GridView.builder(
-            padding: const EdgeInsets.only(top: 16, bottom: 80),
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: crossAxisCount,
-              crossAxisSpacing: gridSpacing,
-              mainAxisSpacing: gridSpacing,
-              childAspectRatio: childAspectRatio,
-            ),
-            itemCount: _categories.length,
-            itemBuilder: (context, index) {
-              final category = _categories[index];
-              return CategoryTile(
-                name: category.name,
-                image: category.image,
-                onTap: () => _navigateToCategory(category),
-              );
-            },
-          ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            final shortestSide = MediaQuery.sizeOf(context).shortestSide;
+            final crossAxisCount = AppLayout.productColumns(
+              width: width,
+              shortestSide: shortestSide,
+            );
+
+            // Relative padding and spacing
+            final horizontalPadding = (width * 0.04).clamp(12.0, 20.0);
+            final gridSpacing = (width * 0.04).clamp(12.0, 16.0);
+
+            // Dynamic height calculation for childAspectRatio to avoid overflow
+            final itemWidth = (width -
+                    (horizontalPadding * 2) -
+                    (gridSpacing * (crossAxisCount - 1))) /
+                crossAxisCount;
+            final double labelFontSize = (width * 0.035).clamp(11.0, 14.0);
+            final double textAreaHeight = (labelFontSize * 1.2 * 2) + 16;
+            final itemHeight = itemWidth + textAreaHeight;
+            final childAspectRatio = itemWidth / itemHeight;
+
+            return Padding(
+              padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+              child: GridView.builder(
+                padding: const EdgeInsets.only(top: 16, bottom: 80),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: crossAxisCount,
+                  crossAxisSpacing: gridSpacing,
+                  mainAxisSpacing: gridSpacing,
+                  childAspectRatio: childAspectRatio,
+                ),
+                itemCount: _categories.length,
+                itemBuilder: (context, index) {
+                  final category = _categories[index];
+                  return CategoryTile(
+                    name: category.name,
+                    image: category.image,
+                    onTap: () => _navigateToCategory(category),
+                  );
+                },
+              ),
+            );
+          },
         ),
       ),
     );

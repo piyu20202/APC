@@ -7,13 +7,19 @@ import '../../../core/utils/logger.dart';
 import '../../../services/analytics_service.dart';
 
 class RegularUserSignup extends StatefulWidget {
-  const RegularUserSignup({super.key});
+  /// When false, parent pins the Signup CTA above the keyboard.
+  final bool showPrimaryAction;
+
+  const RegularUserSignup({
+    super.key,
+    this.showPrimaryAction = true,
+  });
 
   @override
-  State<RegularUserSignup> createState() => _RegularUserSignupState();
+  State<RegularUserSignup> createState() => RegularUserSignupState();
 }
 
-class _RegularUserSignupState extends State<RegularUserSignup> {
+class RegularUserSignupState extends State<RegularUserSignup> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
@@ -35,6 +41,8 @@ class _RegularUserSignupState extends State<RegularUserSignup> {
     _passwordController.dispose();
     super.dispose();
   }
+
+  Future<void> submitSignup() => _handleSignup();
 
   Future<void> _handleSignup() async {
     if (_formKey.currentState!.validate()) {
@@ -321,46 +329,49 @@ class _RegularUserSignupState extends State<RegularUserSignup> {
                 },
               ),
 
-              const SizedBox(height: 40),
+              if (widget.showPrimaryAction) ...[
+                const SizedBox(height: 40),
 
-              // Sign Up Button
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: ElevatedButton(
-                  onPressed: authProvider.isLoading ? null : _handleSignup,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF151D51),
-                    foregroundColor: Colors.white,
-                    disabledBackgroundColor: Colors.grey,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                // Sign Up Button
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: ElevatedButton(
+                    onPressed: authProvider.isLoading ? null : _handleSignup,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF151D51),
+                      foregroundColor: Colors.white,
+                      disabledBackgroundColor: Colors.grey,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      elevation: 2,
                     ),
-                    elevation: 2,
-                  ),
-                  child: authProvider.isLoading
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              Colors.white,
+                    child: authProvider.isLoading
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                Colors.white,
+                              ),
+                            ),
+                          )
+                        : const Text(
+                            'Signup',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
                             ),
                           ),
-                        )
-                      : const Text(
-                          'Signup',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
+                  ),
                 ),
-              ),
 
-              const SizedBox(height: 20),
+                const SizedBox(height: 20),
+              ] else
+                const SizedBox(height: 8),
 
               // Privacy Policy Text
               Center(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import '../../layout/app_layout.dart';
 
 class WebViewPage extends StatefulWidget {
   final String url;
@@ -59,31 +60,39 @@ class _WebViewPageState extends State<WebViewPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.title),
+        title: Text(
+          widget.title,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
         backgroundColor: Colors.white,
         foregroundColor: const Color(0xFF151D51),
         elevation: 0,
       ),
-      body: Stack(
-        children: [
-          WebViewWidget(controller: _controller),
-          AnimatedOpacity(
-            opacity: _isLoading ? 1.0 : 0.0,
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeInOut,
-            child: IgnorePointer(
-              ignoring: !_isLoading,
-              child: Container(
-                color: Colors.white,
-                child: const Center(
-                  child: CircularProgressIndicator(
-                    color: Color(0xFF151D51),
+      body: AppLayout.constrainWidth(
+        child: SizedBox.expand(
+          child: Stack(
+            children: [
+              WebViewWidget(controller: _controller),
+              AnimatedOpacity(
+                opacity: _isLoading ? 1.0 : 0.0,
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeInOut,
+                child: IgnorePointer(
+                  ignoring: !_isLoading,
+                  child: Container(
+                    color: Colors.white,
+                    child: const Center(
+                      child: CircularProgressIndicator(
+                        color: Color(0xFF151D51),
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

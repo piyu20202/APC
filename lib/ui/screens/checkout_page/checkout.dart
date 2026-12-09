@@ -10,6 +10,7 @@ import '../../../data/models/settings_model.dart';
 import '../../../data/services/settings_service.dart';
 import '../../../core/utils/logger.dart';
 import '../../widgets/auth_input_field.dart';
+import '../../layout/app_layout.dart';
 
 class CheckoutPage extends StatefulWidget {
   const CheckoutPage({super.key});
@@ -215,18 +216,18 @@ class _CheckoutPageState extends State<CheckoutPage> {
         ),
         iconTheme: const IconThemeData(color: Colors.black),
       ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 60.0),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Shipping Method Section
-                _buildShippingMethodSection(),
-                const SizedBox(height: 24),
-
+      body: AppLayout.constrainWidth(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 60.0),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Shipping Method Section
+                  _buildShippingMethodSection(),
+                  const SizedBox(height: 24),
                 // Billing Details Section
                 _buildBillingDetailsSection(),
                 const SizedBox(height: 24),
@@ -250,6 +251,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
             ),
           ),
         ),
+        ),
       ),
     );
   }
@@ -268,6 +270,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
+              isExpanded: true,
               value: _shippingMethod,
               decoration: const InputDecoration(
                 border: OutlineInputBorder(),
@@ -281,9 +284,15 @@ class _CheckoutPageState extends State<CheckoutPage> {
               items: const [
                 DropdownMenuItem(
                   value: 'Ship to Address',
-                  child: Text('Ship to Address'),
+                  child: Text(
+                    'Ship to Address',
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-                DropdownMenuItem(value: 'Pickup', child: Text('Pickup')),
+                DropdownMenuItem(
+                  value: 'Pickup',
+                  child: Text('Pickup', overflow: TextOverflow.ellipsis),
+                ),
               ],
               onChanged: (value) {
                 setState(() {
@@ -309,7 +318,10 @@ class _CheckoutPageState extends State<CheckoutPage> {
               else
                 ..._pickupLocations.map(
                   (location) => RadioListTile<int>(
-                    title: Text(location.location),
+                    title: Text(
+                      location.location,
+                      softWrap: true,
+                    ),
                     value: location.id,
                     groupValue: _selectedPickupLocationId,
                     onChanged: (value) {
@@ -338,12 +350,15 @@ class _CheckoutPageState extends State<CheckoutPage> {
               children: [
                 Icon(Icons.local_shipping, color: Colors.blue[700], size: 24),
                 const SizedBox(width: 8),
-                const Text(
-                  'Shipping Details',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF151D51),
+                const Expanded(
+                  child: Text(
+                    'Shipping Details',
+                    softWrap: true,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF151D51),
+                    ),
                   ),
                 ),
               ],
@@ -660,6 +675,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 Expanded(
                   flex: 1,
                   child: DropdownButtonFormField<String>(
+                    isExpanded: true,
                     value:
                         (_selectedState != null &&
                             _states.contains(_selectedState))
@@ -670,10 +686,20 @@ class _CheckoutPageState extends State<CheckoutPage> {
                       border: OutlineInputBorder(),
                       filled: true,
                       fillColor: Colors.white,
+                      errorMaxLines: 2,
                     ),
-                    hint: const Text('Select'),
+                    hint: const Text(
+                      'Select',
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     items: _states.map((state) {
-                      return DropdownMenuItem(value: state, child: Text(state));
+                      return DropdownMenuItem(
+                        value: state,
+                        child: Text(
+                          state,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      );
                     }).toList(),
                     onChanged: (value) {
                       setState(() {

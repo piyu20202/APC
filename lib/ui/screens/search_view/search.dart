@@ -6,6 +6,7 @@ import '../../../core/utils/logger.dart';
 import '../../../services/analytics_service.dart';
 import '../../../services/navigation_service.dart';
 import '../drawer_view/drawer.dart';
+import '../../layout/app_layout.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -265,61 +266,64 @@ class _SearchScreenState extends State<SearchScreen> {
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.black),
       ),
-      body: Column(
-        children: [
-          // Search Bar
-          Container(
-            padding: const EdgeInsets.all(16),
-            color: Colors.white,
-            child: TextField(
-              controller: _searchController,
-              decoration: InputDecoration(
-                hintText: 'Search products by name, and SKU',
-                hintStyle: TextStyle(fontSize: 13, color: Colors.grey[600]),
-                prefixIcon: const Icon(Icons.search, color: Colors.grey),
-                suffixIcon: _searchController.text.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear, color: Colors.grey),
-                        onPressed: () {
-                          _debounceTimer?.cancel();
-                          _searchController.clear();
-                          setState(() {
-                            _searchResults = [];
-                            _isSearching = false;
-                            _isLoading = false;
-                            _error = null;
-                          });
-                        },
-                      )
-                    : null,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: Colors.grey[300]!),
+      body: AppLayout.constrainWidth(
+        child: Column(
+          children: [
+            // Search Bar
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              color: Colors.white,
+              child: TextField(
+                controller: _searchController,
+                decoration: InputDecoration(
+                  hintText: 'Search products by name, and SKU',
+                  hintStyle: TextStyle(fontSize: 13, color: Colors.grey[600]),
+                  prefixIcon: const Icon(Icons.search, color: Colors.grey),
+                  suffixIcon: _searchController.text.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.clear, color: Colors.grey),
+                          onPressed: () {
+                            _debounceTimer?.cancel();
+                            _searchController.clear();
+                            setState(() {
+                              _searchResults = [];
+                              _isSearching = false;
+                              _isLoading = false;
+                              _error = null;
+                            });
+                          },
+                        )
+                      : null,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: Colors.grey[300]!),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: Colors.grey[300]!),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: Color(0xFF151D51)),
+                  ),
+                  filled: true,
+                  fillColor: Colors.grey[50],
                 ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: Colors.grey[300]!),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFF151D51)),
-                ),
-                filled: true,
-                fillColor: Colors.grey[50],
+                onSubmitted: (value) {
+                  _debounceTimer?.cancel();
+                  _performSearch(value.trim());
+                },
               ),
-              onSubmitted: (value) {
-                _debounceTimer?.cancel();
-                _performSearch(value.trim());
-              },
             ),
-          ),
 
-          // Search Results or Empty State
-          Expanded(child: _buildSearchContent()),
-        ],
+            // Search Results or Empty State
+            Expanded(child: _buildSearchContent()),
+          ],
+        ),
       ),
       bottomNavigationBar: _searchResults.isNotEmpty
-          ? _buildPagination()
+          ? AppLayout.constrainWidth(child: _buildPagination())
           : null,
     );
   }
@@ -537,20 +541,27 @@ class _SearchScreenState extends State<SearchScreen> {
           ),
         ),
         Expanded(
-          child: GridView.builder(
-            controller: _scrollController,
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              // Same as product list view (childAspectRatio: 0.60)
-              childAspectRatio: 0.60,
-              crossAxisSpacing: 16,
-              mainAxisSpacing: 16,
-            ),
-            itemCount: _searchResults.length,
-            itemBuilder: (context, index) {
-              final product = _searchResults[index];
-              return ListingProductCard(product: product);
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final columns = AppLayout.productColumnsOf(
+                context,
+                width: constraints.maxWidth,
+              );
+              return GridView.builder(
+                controller: _scrollController,
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columns,
+                  childAspectRatio: 0.60,
+                  crossAxisSpacing: 16,
+                  mainAxisSpacing: 16,
+                ),
+                itemCount: _searchResults.length,
+                itemBuilder: (context, index) {
+                  final product = _searchResults[index];
+                  return ListingProductCard(product: product);
+                },
+              );
             },
           ),
         ),

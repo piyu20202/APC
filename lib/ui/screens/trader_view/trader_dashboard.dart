@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../layout/app_layout.dart';
 
 class TraderDashboard extends StatefulWidget {
   const TraderDashboard({super.key});
@@ -24,13 +25,14 @@ class _TraderDashboardState extends State<TraderDashboard> {
           onPressed: () => Navigator.pop(context),
         ),
       ),
-      body: Container(
-        color: const Color(0xFFF8F8F8),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+      body: AppLayout.constrainWidth(
+        child: Container(
+          color: const Color(0xFFF8F8F8),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
               // Welcome Card
               Container(
                 width: double.infinity,
@@ -61,6 +63,7 @@ class _TraderDashboardState extends State<TraderDashboard> {
                     const SizedBox(height: 12),
                     const Text(
                       'Welcome to Trader Mode',
+                      softWrap: true,
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 24,
@@ -70,6 +73,7 @@ class _TraderDashboardState extends State<TraderDashboard> {
                     const SizedBox(height: 8),
                     Text(
                       'Access advanced trading features and manage your business',
+                      softWrap: true,
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.9),
                         fontSize: 16,
@@ -235,6 +239,7 @@ class _TraderDashboardState extends State<TraderDashboard> {
                     const SizedBox(height: 4),
                     Text(
                       'You have access to all trader features and can manage your business through this dashboard.',
+                      softWrap: true,
                       style: TextStyle(fontSize: 14, color: Colors.grey[600]),
                     ),
                   ],
@@ -242,6 +247,7 @@ class _TraderDashboardState extends State<TraderDashboard> {
               ),
             ],
           ),
+        ),
         ),
       ),
     );
@@ -282,6 +288,8 @@ class _TraderDashboardState extends State<TraderDashboard> {
             const SizedBox(height: 8),
             Text(
               title,
+              softWrap: true,
+              textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
@@ -291,6 +299,7 @@ class _TraderDashboardState extends State<TraderDashboard> {
             const SizedBox(height: 4),
             Text(
               subtitle,
+              softWrap: true,
               style: TextStyle(fontSize: 12, color: Colors.grey[600]),
               textAlign: TextAlign.center,
             ),
@@ -338,6 +347,7 @@ class _TraderDashboardState extends State<TraderDashboard> {
                 children: [
                   Text(
                     title,
+                    softWrap: true,
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -347,6 +357,7 @@ class _TraderDashboardState extends State<TraderDashboard> {
                   const SizedBox(height: 4),
                   Text(
                     description,
+                    softWrap: true,
                     style: TextStyle(fontSize: 14, color: Colors.grey[600]),
                   ),
                 ],

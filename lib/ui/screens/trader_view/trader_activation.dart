@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../services/user_role_service.dart';
+import '../../layout/app_layout.dart';
 
 class TraderActivationScreen extends StatefulWidget {
   const TraderActivationScreen({super.key});
@@ -76,13 +77,14 @@ class _TraderActivationScreenState extends State<TraderActivationScreen> {
           onPressed: () => Navigator.pop(context),
         ),
       ),
-      body: Container(
-        color: const Color(0xFFF8F8F8),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+      body: AppLayout.constrainWidth(
+        child: Container(
+          color: const Color(0xFFF8F8F8),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
               // Header Card
               Container(
                 width: double.infinity,
@@ -319,6 +321,7 @@ class _TraderActivationScreenState extends State<TraderActivationScreen> {
                           )
                         : const Text(
                             'Activate Trader Mode',
+                            softWrap: true,
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
@@ -328,6 +331,7 @@ class _TraderActivationScreenState extends State<TraderActivationScreen> {
                 ),
             ],
           ),
+        ),
         ),
       ),
     );

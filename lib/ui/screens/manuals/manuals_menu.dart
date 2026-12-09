@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../core/utils/external_link_launcher.dart';
 import 'manuals_listdownload.dart';
 import '../drawer_view/drawer.dart';
+import '../../layout/app_layout.dart';
 
 class ManualsMenuPage extends StatelessWidget {
   const ManualsMenuPage({super.key});
@@ -42,67 +43,71 @@ class ManualsMenuPage extends StatelessWidget {
         ),
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 20),
+        child: AppLayout.constrainWidth(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 20),
 
-              // Page Title
-              const Text(
-                'Installation Manuals',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF151D51),
+                // Page Title
+                const Text(
+                  'Installation Manuals',
+                  softWrap: true,
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF151D51),
+                  ),
                 ),
-              ),
 
-              const SizedBox(height: 8),
+                const SizedBox(height: 8),
 
-              // Subtitle
-              Text(
-                'Choose the type of installation help you need',
-                style: TextStyle(fontSize: 16, color: Colors.grey[600]),
-              ),
+                // Subtitle
+                Text(
+                  'Choose the type of installation help you need',
+                  softWrap: true,
+                  style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+                ),
 
-              const SizedBox(height: 40),
+                const SizedBox(height: 40),
 
-              // Manual Download Documents Card
-              _buildManualCard(
-                context: context,
-                title: 'Installation Manual Download Documents',
-                subtitle: 'Download PDF manuals and installation guides',
-                icon: Icons.description_outlined,
-                iconColor: Colors.orange,
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const ManualsListViewPage(
-                        type: 'documents',
-                        title: 'Installation Manual Documents',
+                // Manual Download Documents Card
+                _buildManualCard(
+                  context: context,
+                  title: 'Installation Manual Download Documents',
+                  subtitle: 'Download PDF manuals and installation guides',
+                  icon: Icons.description_outlined,
+                  iconColor: Colors.orange,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const ManualsListViewPage(
+                          type: 'documents',
+                          title: 'Installation Manual Documents',
+                        ),
                       ),
-                    ),
-                  );
-                },
-              ),
+                    );
+                  },
+                ),
 
-              const SizedBox(height: 24),
+                const SizedBox(height: 24),
 
-              // Instruction Videos Card
-              _buildManualCard(
-                context: context,
-                title: 'Instruction Videos for Installation Help',
-                subtitle: 'Watch step-by-step video tutorials',
-                icon: Icons.play_circle_outline,
-                iconColor: Colors.red,
-                onTap: () => _openYouTubeChannel(context),
-              ),
+                // Instruction Videos Card
+                _buildManualCard(
+                  context: context,
+                  title: 'Instruction Videos for Installation Help',
+                  subtitle: 'Watch step-by-step video tutorials',
+                  icon: Icons.play_circle_outline,
+                  iconColor: Colors.red,
+                  onTap: () => _openYouTubeChannel(context),
+                ),
 
-              const SizedBox(height: 24),
-            ],
+                const SizedBox(height: 24),
+              ],
+            ),
           ),
         ),
       ),
@@ -156,6 +161,7 @@ class ManualsMenuPage extends StatelessWidget {
                 children: [
                   Text(
                     title,
+                    softWrap: true,
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -167,6 +173,7 @@ class ManualsMenuPage extends StatelessWidget {
 
                   Text(
                     subtitle,
+                    softWrap: true,
                     style: TextStyle(fontSize: 14, color: Colors.grey[600]),
                   ),
                 ],

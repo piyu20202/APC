@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../services/analytics_service.dart';
 import '../../../services/user_role_service.dart';
 import 'signup_new.dart';
+import '../../layout/app_layout.dart';
 
 class TraderUpgradeFlow extends StatefulWidget {
   final bool isExistingUser;
@@ -83,6 +84,7 @@ class _TraderUpgradeFlowState extends State<TraderUpgradeFlow> {
           widget.isExistingUser
               ? 'Upgrade to Trade Account'
               : 'Trade Registration',
+          overflow: TextOverflow.ellipsis,
           style: const TextStyle(
             color: Colors.black,
             fontWeight: FontWeight.bold,
@@ -101,18 +103,20 @@ class _TraderUpgradeFlowState extends State<TraderUpgradeFlow> {
           ),
         ),
       ),
-      body: PageView(
-        controller: _pageController,
-        onPageChanged: (index) {
-          setState(() {
-            _currentStep = index;
-          });
-        },
-        children: [
-          _buildWelcomeStep(),
-          _buildBusinessDetailsStep(),
-          _buildConfirmationStep(),
-        ],
+      body: AppLayout.constrainWidth(
+        child: PageView(
+          controller: _pageController,
+          onPageChanged: (index) {
+            setState(() {
+              _currentStep = index;
+            });
+          },
+          children: [
+            _buildWelcomeStep(),
+            _buildBusinessDetailsStep(),
+            _buildConfirmationStep(),
+          ],
+        ),
       ),
     );
   }

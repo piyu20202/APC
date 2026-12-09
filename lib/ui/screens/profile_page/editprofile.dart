@@ -7,6 +7,7 @@ import '../../../data/models/user_model.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../core/exceptions/api_exception.dart';
 import '../../../services/storage_service.dart';
+import '../../layout/app_layout.dart';
 
 class EditProfilePage extends StatefulWidget {
   const EditProfilePage({super.key});
@@ -229,6 +230,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
               onTap: () => FocusScope.of(context).unfocus(),
               behavior: HitTestBehavior.opaque,
               child: SafeArea(
+              child: AppLayout.constrainWidth(
               child: Form(
                 key: _formKey,
                 child: SingleChildScrollView(
@@ -332,6 +334,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                   ],
                 ),
               ),
+            ),
             ),
           ),
         ),
@@ -496,15 +499,20 @@ class _EditProfilePageState extends State<EditProfilePage> {
             color: Colors.white,
           ),
           child: DropdownButtonFormField<String>(
+            isExpanded: true,
             value: _selectedState,
             decoration: const InputDecoration(
               border: InputBorder.none,
               contentPadding: EdgeInsets.symmetric(vertical: 12),
+              errorMaxLines: 2,
             ),
             style: const TextStyle(fontSize: 14, color: Colors.black87),
             dropdownColor: Colors.white,
             items: _australiaStatesCities.keys.map((String state) {
-              return DropdownMenuItem<String>(value: state, child: Text(state));
+              return DropdownMenuItem<String>(
+                value: state,
+                child: Text(state, overflow: TextOverflow.ellipsis),
+              );
             }).toList(),
             onChanged: (String? newValue) {
               setState(() {

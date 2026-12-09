@@ -6,6 +6,7 @@ import '../../../core/utils/logger.dart';
 import '../../../services/analytics_service.dart';
 import '../../../core/network/network_checker.dart';
 import '../widget/app_state_view.dart';
+import '../../layout/app_layout.dart';
 
 class ProductListScreen extends StatefulWidget {
   final int? categoryId;
@@ -477,11 +478,15 @@ class _ProductListScreenState extends State<ProductListScreen> {
           ),
         ],
       ),
-      body: RefreshIndicator.adaptive(
-        onRefresh: _onRefresh,
-        child: _buildBody(),
+      body: AppLayout.constrainWidth(
+        child: RefreshIndicator.adaptive(
+          onRefresh: _onRefresh,
+          child: _buildBody(),
+        ),
       ),
-      bottomNavigationBar: products.isNotEmpty ? _buildPagination() : null,
+      bottomNavigationBar: products.isNotEmpty
+          ? AppLayout.constrainWidth(child: _buildPagination())
+          : null,
     );
   }
 
@@ -590,37 +595,39 @@ class _ProductListScreenState extends State<ProductListScreen> {
               message: 'Pull down to refresh and try again.',
             ),
           )
-        else
-          (_isGridView
-              ? (() {
-                  print(
-                    '📦 Listing grid showing: ${products.length} products | perPage: ${widget.perPage ?? 40}',
-                  );
-                  return SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-                    sliver: SliverGrid(
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            childAspectRatio: 0.60,
-                            crossAxisSpacing: 16,
-                            mainAxisSpacing: 16,
-                          ),
-                      delegate: SliverChildBuilderDelegate(
-                        (context, index) =>
-                            ListingProductCard(product: products[index]),
-                        childCount: products.length,
-                      ),
-                    ),
-                  );
-                })()
-              : SliverList(
+        else if (_isGridView)
+          SliverLayoutBuilder(
+            builder: (context, constraints) {
+              final width = constraints.crossAxisExtent;
+              final columns = AppLayout.productColumnsOf(
+                context,
+                width: width,
+              );
+              return SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                sliver: SliverGrid(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: columns,
+                    childAspectRatio: 0.60,
+                    crossAxisSpacing: 16,
+                    mainAxisSpacing: 16,
+                  ),
                   delegate: SliverChildBuilderDelegate(
                     (context, index) =>
-                        ProductListCard(product: products[index]),
+                        ListingProductCard(product: products[index]),
                     childCount: products.length,
                   ),
-                )),
+                ),
+              );
+            },
+          )
+        else
+          SliverList(
+            delegate: SliverChildBuilderDelegate(
+              (context, index) => ProductListCard(product: products[index]),
+              childCount: products.length,
+            ),
+          ),
         const SliverToBoxAdapter(child: SizedBox(height: 80)),
       ],
     );

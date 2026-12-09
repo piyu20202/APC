@@ -9,6 +9,7 @@ import 'myorder.dart';
 import 'editprofile.dart';
 import 'resetpassword.dart';
 import '../../../screens/userdelete.dart';
+import '../../layout/app_layout.dart';
 
 class ProfileView extends StatefulWidget {
   const ProfileView({super.key});
@@ -55,11 +56,12 @@ class _ProfileViewState extends State<ProfileView> {
       ),
       backgroundColor: Colors.grey[50],
       body: SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              children: [
+        child: AppLayout.constrainWidth(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                children: [
                 if (!_isLoading && !_isTrader) ...[
                   _buildTraderUpgradeCard(),
                   const SizedBox(height: 16),
@@ -192,6 +194,7 @@ class _ProfileViewState extends State<ProfileView> {
               ],
             ),
           ),
+        ),
         ),
       ),
     );

@@ -7,6 +7,7 @@ import '../widget/app_state_view.dart';
 import '../widget/category_tile.dart';
 import '../productlist_view/productlist.dart';
 import 'subchildcategory_page.dart';
+import '../../layout/app_layout.dart';
 
 class ChildCategoryPage extends StatefulWidget {
   final int categoryId;
@@ -175,65 +176,79 @@ class _ChildCategoryPageState extends State<ChildCategoryPage> {
         iconTheme: const IconThemeData(color: Colors.black),
         elevation: 0,
       ),
-      body: RefreshIndicator.adaptive(
-        onRefresh: _onRefresh,
-        child: SafeArea(
-          child: CustomScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-              if (_isLoading)
-                const SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: AppStateView(state: AppViewState.loading),
-                )
-              else if (_errorMessage != null)
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: AppStateView(
-                    state: AppViewState.error,
-                    title: 'Failed to load child categories',
-                    message: _errorMessage,
-                    primaryActionLabel: 'Retry',
-                    onPrimaryAction: _fetchSubcategoryDetails,
-                  ),
-                )
-              else if (_childcategories.isEmpty)
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: AppStateView(
-                    state: AppViewState.empty,
-                    title: 'No child categories available',
-                    message: 'You can view products directly, or pull down to refresh.',
-                    primaryActionLabel: 'View products',
-                    onPrimaryAction: _viewProductsForSubcategory,
-                    secondaryActionLabel: 'Retry',
-                    onSecondaryAction: _fetchSubcategoryDetails,
-                  ),
-                )
-              else
-                SliverPadding(
-                  padding: const EdgeInsets.all(16.0),
-                  sliver: SliverGrid(
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 16,
-                      mainAxisSpacing: 16,
-                      childAspectRatio: 0.95,
-                    ),
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) {
-                        final childcategory = _childcategories[index];
-                        return CategoryTile(
-                          name: childcategory.name,
-                          image: childcategory.image,
-                          onTap: () => _navigateToChildcategory(childcategory),
-                        );
-                      },
-                      childCount: _childcategories.length,
-                    ),
-                  ),
-                ),
-            ],
+      body: AppLayout.constrainWidth(
+        child: RefreshIndicator.adaptive(
+          onRefresh: _onRefresh,
+          child: SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final columns = AppLayout.productColumns(
+                  width: constraints.maxWidth,
+                  shortestSide: MediaQuery.sizeOf(context).shortestSide,
+                );
+
+                return CustomScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: [
+                    if (_isLoading)
+                      const SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: AppStateView(state: AppViewState.loading),
+                      )
+                    else if (_errorMessage != null)
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: AppStateView(
+                          state: AppViewState.error,
+                          title: 'Failed to load child categories',
+                          message: _errorMessage,
+                          primaryActionLabel: 'Retry',
+                          onPrimaryAction: _fetchSubcategoryDetails,
+                        ),
+                      )
+                    else if (_childcategories.isEmpty)
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: AppStateView(
+                          state: AppViewState.empty,
+                          title: 'No child categories available',
+                          message:
+                              'You can view products directly, or pull down to refresh.',
+                          primaryActionLabel: 'View products',
+                          onPrimaryAction: _viewProductsForSubcategory,
+                          secondaryActionLabel: 'Retry',
+                          onSecondaryAction: _fetchSubcategoryDetails,
+                        ),
+                      )
+                    else
+                      SliverPadding(
+                        padding: const EdgeInsets.all(16.0),
+                        sliver: SliverGrid(
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: columns,
+                            crossAxisSpacing: 16,
+                            mainAxisSpacing: 16,
+                            childAspectRatio: 0.95,
+                          ),
+                          delegate: SliverChildBuilderDelegate(
+                            (context, index) {
+                              final childcategory = _childcategories[index];
+                              return CategoryTile(
+                                name: childcategory.name,
+                                image: childcategory.image,
+                                onTap: () =>
+                                    _navigateToChildcategory(childcategory),
+                              );
+                            },
+                            childCount: _childcategories.length,
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),

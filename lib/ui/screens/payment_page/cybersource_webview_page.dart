@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import '../../layout/app_layout.dart';
 
 class CybersourceWebViewPage extends StatefulWidget {
   final String captureContext;
@@ -139,16 +140,20 @@ class _CybersourceWebViewPageState extends State<CybersourceWebViewPage> {
             },
           ),
         ),
-        body: Stack(
-          children: [
-            WebViewWidget(controller: _controller),
-            if (_isLoading)
-              const Center(
-                child: CircularProgressIndicator(
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
-                ),
-              ),
-          ],
+        body: AppLayout.constrainWidth(
+          child: SizedBox.expand(
+            child: Stack(
+              children: [
+                WebViewWidget(controller: _controller),
+                if (_isLoading)
+                  const Center(
+                    child: CircularProgressIndicator(
+                      valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );

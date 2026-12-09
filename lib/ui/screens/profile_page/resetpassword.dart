@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import '../../../data/services/auth_service.dart';
 import '../../../core/exceptions/api_exception.dart';
+import '../../layout/app_layout.dart';
 
 class ResetPasswordPage extends StatefulWidget {
   const ResetPasswordPage({super.key});
@@ -47,13 +48,14 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
         ),
       ),
       body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: Padding(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+        child: AppLayout.constrainWidth(
+          child: Form(
+            key: _formKey,
+            child: Padding(
+              padding: const EdgeInsets.all(24.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                 // Current Password Field
                 _buildPasswordField(
                   label: 'Current Password',
@@ -159,6 +161,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
               ],
             ),
           ),
+        ),
         ),
       ),
     );

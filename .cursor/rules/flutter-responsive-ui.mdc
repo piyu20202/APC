@@ -1,0 +1,50 @@
+---
+description: Keep existing Flutter screens responsive for tablet only; phone stays portrait like today
+globs: lib/ui/**/*.dart,lib/main.dart
+alwaysApply: false
+---
+
+# Responsive UI
+
+Adapt the screen you are already editing. Do not add `*_tablet.dart` or a second copy of a screen.
+
+## Device policy (APC)
+
+- Change width, columns, padding, and overflow only. Do not change API calls, models, or providers.
+- Do not redesign screens or replace widgets for a “modern” look — only make the existing UI adapt.
+- Phone: portrait only, current layout (always 2 columns). Do not unlock landscape on phone.
+- Tablet only: portrait and landscape, like the Amazon shopping app. Do not lock orientation on tablet.
+- Detect tablet with `shortestSide >= 600`. Use `AppLayout` helpers.
+- Tablet content stays within a max width of about 1100 and does not stretch edge to edge.
+- Home, list, and search grids: 2 columns on phone, 3 in tablet portrait, 4 in tablet landscape.
+- Product detail: portrait stacks photo above price and Add to Cart. Landscape puts photo on one side and price plus Add to Cart on the other.
+- Cart, checkout, and payment stay in the max width. Fields must not clip in landscape.
+- Login, signup, and forgot password: form in tablet max-width column; keep the primary action above the keyboard.
+- Categories grid: 2 columns on phone, 3–4 on tablet (same as product grids). Tile text must not overflow.
+- December scope is home, product list, search, product detail, cart, checkout, and payment.
+- January Week 1 scope adds login, signup, forgot password, and categories.
+- January Week 2 scope adds order success, wishlist, profile, account info, edit profile, my orders, and order details.
+- January Week 3 scope adds subcategory / child / sub-child category pages, drawer, manuals menu/list, and PDF viewer chrome.
+- January Week 4 scope adds trader screens, contact, reset password, tracking, payment failure/webviews, splash, addon detail, and generic webview.
+
+## Layout quality
+
+- Support small phones (~360 width), standard phones, and tablets with `LayoutBuilder` and/or `MediaQuery`.
+- Prefer flexible layouts (`Expanded`, `Flexible`, `Wrap`, flexible grids) over fixed widths that clip.
+- Wrap text with `Flexible` or soft wrap. Do not clip it with a fixed width.
+- Respect `SafeArea` (and notches / home indicator). No bottom overflow under nav bars or the keyboard.
+- Pull-to-refresh and scroll views must still work after width changes.
+
+```dart
+// Bad: unlock landscape on every device
+// SystemChrome.setPreferredOrientations([...landscape...]);
+
+// Good: phone portrait-only; tablet may rotate
+await AppLayout.applyPreferredOrientations();
+
+// Good: columns ignore phone landscape width tricks
+final columns = AppLayout.productColumns(
+  width: constraints.maxWidth,
+  shortestSide: MediaQuery.sizeOf(context).shortestSide,
+);
+```

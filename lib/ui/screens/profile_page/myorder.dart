@@ -3,6 +3,7 @@ import '../../../core/network/api_client.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../../../core/exceptions/api_exception.dart';
 import 'order_details_page.dart';
+import '../../layout/app_layout.dart';
 
 class MyOrdersPage extends StatefulWidget {
   const MyOrdersPage({super.key});
@@ -248,11 +249,12 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
           ),
         ),
         body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+          child: AppLayout.constrainWidth(
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                 // Search bar
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -396,6 +398,7 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
                                           const SizedBox(height: 4),
                                           Text(
                                             order['invoice'],
+                                            softWrap: true,
                                             style: const TextStyle(
                                               fontSize: 16,
                                               color: Color(0xFF1A365D),
@@ -405,27 +408,32 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
                                         ],
                                       ),
                                     ),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                        vertical: 6,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: order['statusColor'].withValues(
-                                          alpha: 0.1,
+                                    const SizedBox(width: 8),
+                                    Flexible(
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 6,
                                         ),
-                                        borderRadius: BorderRadius.circular(16),
-                                        border: Border.all(
+                                        decoration: BoxDecoration(
                                           color: order['statusColor']
-                                              .withValues(alpha: 0.3),
+                                              .withValues(alpha: 0.1),
+                                          borderRadius:
+                                              BorderRadius.circular(16),
+                                          border: Border.all(
+                                            color: order['statusColor']
+                                                .withValues(alpha: 0.3),
+                                          ),
                                         ),
-                                      ),
-                                      child: Text(
-                                        order['status'],
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: order['statusColor'],
-                                          fontWeight: FontWeight.w600,
+                                        child: Text(
+                                          order['status'],
+                                          overflow: TextOverflow.ellipsis,
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: order['statusColor'],
+                                            fontWeight: FontWeight.w600,
+                                          ),
                                         ),
                                       ),
                                     ),
@@ -478,6 +486,7 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
                                           const SizedBox(height: 4),
                                           Text(
                                             order['date'],
+                                            softWrap: true,
                                             style: const TextStyle(
                                               fontSize: 14,
                                               color: Colors.black87,
@@ -503,6 +512,7 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
                                           const SizedBox(height: 4),
                                           Text(
                                             order['total'],
+                                            softWrap: true,
                                             style: const TextStyle(
                                               fontSize: 16,
                                               color: Color(0xFF1A365D),
@@ -556,6 +566,7 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
                   ),
               ],
             ),
+          ),
           ),
         ),
       ),

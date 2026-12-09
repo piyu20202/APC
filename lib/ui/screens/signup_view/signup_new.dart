@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../../providers/auth_provider.dart';
 import 'trade_welcome_page.dart';
 import 'regular_user_signup.dart';
+import '../../layout/app_layout.dart';
 
 class SignupScreen extends StatefulWidget {
   final bool autoSelectTrader;
@@ -13,6 +16,8 @@ class SignupScreen extends StatefulWidget {
 
 class _SignupScreenState extends State<SignupScreen> {
   String _selectedUserType = 'regular'; // 'regular' or 'trader'
+  final GlobalKey<RegularUserSignupState> _regularSignupKey =
+      GlobalKey<RegularUserSignupState>();
 
   @override
   void initState() {
@@ -27,59 +32,129 @@ class _SignupScreenState extends State<SignupScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
+      resizeToAvoidBottomInset: true,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24.0, 0, 24.0, 40.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(height: 20),
-
-              // Company Logo - same as login screen
-              Center(
-                child: Container(
-                  constraints: BoxConstraints(
-                    maxWidth: MediaQuery.of(context).size.width * 0.4,
-                    maxHeight: MediaQuery.of(context).size.height * 0.15,
+        child: AppLayout.constrainWidth(
+          child: _selectedUserType == 'trader'
+              ? SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(24.0, 0, 24.0, 40.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _buildHeader(),
+                      const SizedBox(height: 20),
+                      _buildUserTypeSelector(),
+                      const SizedBox(height: 20),
+                      const TradeWelcomePage(),
+                    ],
                   ),
-                  child: Image.asset(
-                    'assets/images/logo.png',
-                    fit: BoxFit.contain,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Icon(Icons.image, size: 80, color: Colors.grey);
-                    },
-                  ),
+                )
+              : Column(
+                  children: [
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(24.0, 0, 24.0, 16.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _buildHeader(),
+                            const SizedBox(height: 20),
+                            _buildUserTypeSelector(),
+                            const SizedBox(height: 20),
+                            RegularUserSignup(
+                              key: _regularSignupKey,
+                              showPrimaryAction: false,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    // Keep Signup CTA above the keyboard (same pattern as login).
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
+                      child: SizedBox(
+                        width: double.infinity,
+                        height: 50,
+                        child: Consumer<AuthProvider>(
+                          builder: (context, authProvider, child) {
+                            return ElevatedButton(
+                              onPressed: authProvider.isLoading
+                                  ? null
+                                  : () => _regularSignupKey.currentState
+                                      ?.submitSignup(),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF151D51),
+                                foregroundColor: Colors.white,
+                                disabledBackgroundColor: Colors.grey,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                elevation: 2,
+                              ),
+                              child: authProvider.isLoading
+                                  ? const SizedBox(
+                                      height: 20,
+                                      width: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        valueColor:
+                                            AlwaysStoppedAnimation<Color>(
+                                          Colors.white,
+                                        ),
+                                      ),
+                                    )
+                                  : const Text(
+                                      'Signup',
+                                      style: TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-
-              const SizedBox(height: 24),
-
-              // Title
-              const Text(
-                'Signup',
-                style: TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF151D51),
-                ),
-              ),
-
-              const SizedBox(height: 20),
-
-              // User Type Selection
-              _buildUserTypeSelector(),
-
-              const SizedBox(height: 20),
-
-              // Dynamic Content Based on User Type
-              _selectedUserType == 'trader'
-                  ? const TradeWelcomePage()
-                  : const RegularUserSignup(),
-            ],
-          ),
         ),
       ),
+    );
+  }
+
+  Widget _buildHeader() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 20),
+        Center(
+          child: Container(
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.of(context).size.width * 0.4,
+              maxHeight: MediaQuery.of(context).size.height * 0.15,
+            ),
+            child: Image.asset(
+              'assets/images/logo.png',
+              fit: BoxFit.contain,
+              errorBuilder: (context, error, stackTrace) {
+                return Icon(Icons.image, size: 80, color: Colors.grey);
+              },
+            ),
+          ),
+        ),
+        const SizedBox(height: 24),
+        const Text(
+          'Signup',
+          style: TextStyle(
+            fontSize: 32,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF151D51),
+          ),
+        ),
+      ],
     );
   }
 
@@ -122,14 +197,17 @@ class _SignupScreenState extends State<SignupScreen> {
                         size: 16,
                       ),
                       const SizedBox(width: 6),
-                      Text(
-                        'Regular User',
-                        style: TextStyle(
-                          color: _selectedUserType == 'regular'
-                              ? Colors.white
-                              : Colors.white70,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                      Flexible(
+                        child: Text(
+                          'Regular User',
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: _selectedUserType == 'regular'
+                                ? Colors.white
+                                : Colors.white70,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ],
@@ -171,14 +249,17 @@ class _SignupScreenState extends State<SignupScreen> {
                         size: 16,
                       ),
                       const SizedBox(width: 6),
-                      Text(
-                        'Trade User',
-                        style: TextStyle(
-                          color: _selectedUserType == 'trader'
-                              ? Colors.black
-                              : Colors.black54,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                      Flexible(
+                        child: Text(
+                          'Trade User',
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: _selectedUserType == 'trader'
+                                ? Colors.black
+                                : Colors.black54,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ],

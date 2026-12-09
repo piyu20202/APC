@@ -26,6 +26,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:apcproject/ui/screens/payment_page/payment_failure.dart';
 import 'package:apcproject/ui/screens/payment_page/payment_webview.dart';
 import 'package:apcproject/ui/screens/profile_page/myorder.dart';
+import 'package:apcproject/ui/layout/app_layout.dart';
 
 class _ShippingBreakdown {
   const _ShippingBreakdown({
@@ -2925,13 +2926,16 @@ class _PaymentPageState extends State<PaymentPage> {
                           size: 16,
                         ),
                         const SizedBox(width: 8),
-                        Text(
-                          'My Orders  ›  Order Details  ›  Pay Later',
-                          style: TextStyle(
-                            color: Colors.black87,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.2,
+                        Expanded(
+                          child: Text(
+                            'My Orders  ›  Order Details  ›  Pay Later',
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Colors.black87,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.2,
+                            ),
                           ),
                         ),
                       ],
@@ -2940,7 +2944,8 @@ class _PaymentPageState extends State<PaymentPage> {
                 )
               : null,
         ),
-        body: Stack(
+        body: AppLayout.constrainWidth(
+          child: Stack(
           children: [
             _isLoading
                 ? Center(
@@ -3052,23 +3057,26 @@ class _PaymentPageState extends State<PaymentPage> {
               ),
           ],
         ),
+        ),
         bottomNavigationBar: (_isLoading || _pricingLoadFailed)
             ? null
-            : SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _canShowPaymentOptionsByStatus
-                          ? (effectivePaymentMethod == 'PayPal'
-                                ? _buildPayPalButton()
-                                : _buildSubmitButton())
-                          : _buildSubmitButton(),
-                    ],
+            : AppLayout.constrainWidth(
+                child: SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _canShowPaymentOptionsByStatus
+                            ? (effectivePaymentMethod == 'PayPal'
+                                  ? _buildPayPalButton()
+                                  : _buildSubmitButton())
+                            : _buildSubmitButton(),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -3288,14 +3296,16 @@ class _PaymentPageState extends State<PaymentPage> {
                       ),
                     ),
             const SizedBox(width: 12),
-            Text(
-              title,
-              style: TextStyle(
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                color: isSelected ? const Color(0xFF002e5b) : Colors.black,
+            Expanded(
+              child: Text(
+                title,
+                softWrap: true,
+                style: TextStyle(
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                  color: isSelected ? const Color(0xFF002e5b) : Colors.black,
+                ),
               ),
             ),
-            const Spacer(),
             if (trailing != null)
               trailing
             else if (isSelected)

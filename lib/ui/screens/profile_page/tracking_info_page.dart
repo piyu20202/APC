@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import '../../layout/app_layout.dart';
 
 class TrackingInfoPage extends StatelessWidget {
   final String heading;
@@ -22,10 +23,11 @@ class TrackingInfoPage extends StatelessWidget {
         elevation: 0,
       ),
       backgroundColor: Colors.grey[50],
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Container(
+      body: AppLayout.constrainWidth(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Container(
             width: double.infinity,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -63,6 +65,7 @@ class TrackingInfoPage extends StatelessWidget {
               ],
             ),
           ),
+        ),
         ),
       ),
     );
@@ -141,11 +144,15 @@ class _TrackingWebViewPageState extends State<TrackingWebViewPage> {
         backgroundColor: Colors.white,
         foregroundColor: const Color(0xFF1A365D),
       ),
-      body: Stack(
-        children: [
-          WebViewWidget(controller: _controller),
-          if (_isLoading) const Center(child: CircularProgressIndicator()),
-        ],
+      body: AppLayout.constrainWidth(
+        child: SizedBox.expand(
+          child: Stack(
+            children: [
+              WebViewWidget(controller: _controller),
+              if (_isLoading) const Center(child: CircularProgressIndicator()),
+            ],
+          ),
+        ),
       ),
     );
   }

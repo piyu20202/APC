@@ -407,27 +407,29 @@ class _AppDrawerState extends State<AppDrawer> {
                                 color: Color(0xFFF8F8F8),
                               ),
                               child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
-                                  InkWell(
-                                    onTap: () {
-                                      Navigator.pop(context);
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) =>
-                                              const CategoriesGridScreen(),
+                                  Expanded(
+                                    child: InkWell(
+                                      onTap: () {
+                                        Navigator.pop(context);
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) =>
+                                                const CategoriesGridScreen(),
+                                          ),
+                                        );
+                                      },
+                                      child: const Text(
+                                        'Categories',
+                                        softWrap: true,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: Color(0xFF101010),
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
                                         ),
-                                      );
-                                    },
-                                    child: const Text(
-                                      'Categories',
-                                      style: TextStyle(
-                                        color: Color(0xFF101010),
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold,
                                       ),
                                     ),
                                   ),
@@ -581,6 +583,7 @@ class _AppDrawerState extends State<AppDrawer> {
         title: Text(
           title,
           maxLines: 3,
+          softWrap: true,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: isSelected ? Colors.black : const Color(0xFF101010),

@@ -4,6 +4,7 @@ import '../../../data/models/homepage_model.dart';
 import '../widget/listing_product_card.dart';
 import '../../../core/utils/logger.dart';
 import '../../../services/analytics_service.dart';
+import '../../layout/app_layout.dart';
 
 enum SortOption { popular, lowestPrice, highestPrice, latest, oldest }
 
@@ -147,7 +148,7 @@ class _SaleProductsScreenState extends State<SaleProductsScreen> {
           ),
         ],
       ),
-      body: _buildBody(),
+      body: AppLayout.constrainWidth(child: _buildBody()),
     );
   }
 
@@ -214,11 +215,17 @@ class _SaleProductsScreenState extends State<SaleProductsScreen> {
   }
 
   Widget _buildGridView() {
-    return GridView.builder(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = AppLayout.productColumnsOf(
+          context,
+          width: constraints.maxWidth,
+        );
+        return GridView.builder(
       key: const ValueKey('sale_grid_view'),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 50),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: columns,
         childAspectRatio: 0.60,
         crossAxisSpacing: 16,
         mainAxisSpacing: 16,
@@ -249,6 +256,8 @@ class _SaleProductsScreenState extends State<SaleProductsScreen> {
           'show_free_shipping_icon': p.showFreeShippingIcon,
         };
         return ListingProductCard(product: mapped);
+      },
+        );
       },
     );
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../services/storage_service.dart';
 import '../../../data/models/user_model.dart';
+import '../../layout/app_layout.dart';
 
 class AccountInfoPage extends StatefulWidget {
   const AccountInfoPage({super.key});
@@ -104,43 +105,33 @@ class _AccountInfoPageState extends State<AccountInfoPage> {
         ),
       ),
       body: SafeArea(
-        child: _isLoading
-            ? const Center(child: CircularProgressIndicator())
-            : Padding(
-                padding: const EdgeInsets.all(24.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Account Information Content
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _buildInfoItem('Name:', _userData?.name ?? ''),
-                          const SizedBox(height: 24),
-
-                          _buildInfoItem('Address:', _formatAddress()),
-                          const SizedBox(height: 24),
-
-                          _buildInfoItem(
-                            'Email Address:',
-                            _userData?.email ?? '',
-                          ),
-                          const SizedBox(height: 24),
-
-                          _buildInfoItem('Landline Number:', _formatLandline()),
-                          const SizedBox(height: 24),
-
-                          _buildInfoItem(
-                            'Mobile Number:',
-                            _userData?.phone ?? '',
-                          ),
-                        ],
+        child: AppLayout.constrainWidth(
+          child: _isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : SingleChildScrollView(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildInfoItem('Name:', _userData?.name ?? ''),
+                      const SizedBox(height: 24),
+                      _buildInfoItem('Address:', _formatAddress()),
+                      const SizedBox(height: 24),
+                      _buildInfoItem(
+                        'Email Address:',
+                        _userData?.email ?? '',
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 24),
+                      _buildInfoItem('Landline Number:', _formatLandline()),
+                      const SizedBox(height: 24),
+                      _buildInfoItem(
+                        'Mobile Number:',
+                        _userData?.phone ?? '',
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+        ),
       ),
     );
   }
@@ -151,6 +142,7 @@ class _AccountInfoPageState extends State<AccountInfoPage> {
       children: [
         Text(
           label,
+          softWrap: true,
           style: const TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 16,
@@ -160,6 +152,7 @@ class _AccountInfoPageState extends State<AccountInfoPage> {
         const SizedBox(height: 4),
         Text(
           value,
+          softWrap: true,
           style: const TextStyle(
             fontSize: 16,
             color: Colors.black87,

@@ -7,6 +7,7 @@ import '../../../core/utils/shipping_address_helper.dart';
 import '../../../services/storage_service.dart';
 import '../detail_view/detail_view.dart';
 import 'tracking_info_page.dart';
+import '../../layout/app_layout.dart';
 
 class OrderDetailsPage extends StatefulWidget {
   final int orderId;
@@ -274,12 +275,13 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
             )
           : _orderData == null
           ? const Center(child: Text('No order data found'))
-          : SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 80),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+          : AppLayout.constrainWidth(
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 80),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                     // Order Info Card
                     _buildOrderInfoCard(),
                     const SizedBox(height: 16),
@@ -350,6 +352,7 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
                 ),
               ),
             ),
+            ),
     );
   }
 
@@ -408,38 +411,45 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Order Information',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF1A365D),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: _getStatusColor(
-                    _orderData!['payment_status'],
-                  ).withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: _getStatusColor(
-                      _orderData!['payment_status'],
-                    ).withValues(alpha: 0.3),
+              const Expanded(
+                child: Text(
+                  'Order Information',
+                  softWrap: true,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF1A365D),
                   ),
                 ),
-                child: Text(
-                  _orderData!['payment_status'] ?? 'Unknown',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: _getStatusColor(_orderData!['payment_status']),
-                    fontWeight: FontWeight.w600,
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: _getStatusColor(
+                      _orderData!['payment_status'],
+                    ).withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: _getStatusColor(
+                        _orderData!['payment_status'],
+                      ).withValues(alpha: 0.3),
+                    ),
+                  ),
+                  child: Text(
+                    _orderData!['payment_status'] ?? 'Unknown',
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: _getStatusColor(_orderData!['payment_status']),
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
@@ -763,34 +773,42 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
                     ],
                     const SizedBox(height: 8),
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Qty: $qty',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: Colors.black54,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Qty: $qty',
+                                softWrap: true,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.black54,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'Unit: ${_formatAmount(price)}',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: Colors.black54,
+                              const SizedBox(height: 4),
+                              Text(
+                                'Unit: ${_formatAmount(price)}',
+                                softWrap: true,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.black54,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                        Text(
-                          _formatAmount(total),
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF1A365D),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            _formatAmount(total),
+                            textAlign: TextAlign.right,
+                            softWrap: true,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF1A365D),
+                            ),
                           ),
                         ),
                       ],
@@ -1137,10 +1155,11 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 120,
+          Flexible(
+            flex: 2,
             child: Text(
               label,
+              softWrap: true,
               style: TextStyle(
                 fontSize: 13,
                 color: Colors.grey[600],
@@ -1148,9 +1167,12 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
               ),
             ),
           ),
+          const SizedBox(width: 8),
           Expanded(
+            flex: 3,
             child: Text(
               value,
+              softWrap: true,
               style: const TextStyle(
                 fontSize: 13,
                 color: Colors.black87,
@@ -1172,11 +1194,11 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Expanded(
             child: Text(
               label,
+              softWrap: true,
               style: TextStyle(
                 fontSize: isTotal ? 16 : 14,
                 fontWeight: isTotal ? FontWeight.bold : FontWeight.w500,
@@ -1184,14 +1206,18 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
               ),
             ),
           ),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: isTotal ? 18 : 14,
-              fontWeight: FontWeight.bold,
-              color:
-                  valueColor ??
-                  (isTotal ? const Color(0xFF1A365D) : Colors.black87),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              softWrap: true,
+              style: TextStyle(
+                fontSize: isTotal ? 18 : 14,
+                fontWeight: FontWeight.bold,
+                color: valueColor ??
+                    (isTotal ? const Color(0xFF1A365D) : Colors.black87),
+              ),
             ),
           ),
         ],

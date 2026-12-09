@@ -26,6 +26,7 @@ import '../../../services/route_observer.dart';
 import '../webview_view/webview_page.dart';
 import '../../../services/custom_menu_service.dart';
 import '../../widgets/content_loading_overlay.dart';
+import '../../layout/app_layout.dart';
 
 class HomeScreen extends StatefulWidget {
   final VoidCallback? onSearchTap;
@@ -377,7 +378,8 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                   onRefresh: _onRefreshHome,
                   child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    child: Column(
+                    child: AppLayout.constrainWidth(
+                      child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const SizedBox(height: 12),
@@ -504,6 +506,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
 
                         const SizedBox(height: 20),
                       ],
+                    ),
                     ),
                   ),
                 ),
@@ -675,27 +678,32 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
   }
 
   Widget _buildCategoriesSection() {
-    final size = MediaQuery.of(context).size;
+    final size = MediaQuery.sizeOf(context);
     final screenWidth = size.width;
+    final contentWidth = screenWidth > AppLayout.maxContentWidth
+        ? AppLayout.maxContentWidth
+        : screenWidth;
 
     // Adaptive grid parameters
-    final bool isTablet = screenWidth > 600;
-    final bool isSmall = screenWidth < 360;
-    // Force categories grid to 2 columns on Home page as requested
-    final int crossAxisCount = 2;
+    final bool isSmall = contentWidth < 360;
+    // Phone: always 2. Tablet portrait: 3. Tablet landscape: 4.
+    final int crossAxisCount = AppLayout.productColumns(
+      width: contentWidth,
+      shortestSide: size.shortestSide,
+    );
 
     // Relative padding and spacing
-    final horizontalPadding = (screenWidth * 0.04).clamp(12.0, 20.0);
-    final gridSpacing = (screenWidth * 0.03).clamp(8.0, 16.0);
+    final horizontalPadding = (contentWidth * 0.04).clamp(12.0, 20.0);
+    final gridSpacing = (contentWidth * 0.03).clamp(8.0, 16.0);
 
     // Dynamic height calculation for childAspectRatio
     // We target a square image area + space for full text (up to 3 lines to prevent clipping)
     final itemWidth =
-        (screenWidth -
+        (contentWidth -
             (horizontalPadding * 2) -
             (gridSpacing * (crossAxisCount - 1))) /
         crossAxisCount;
-    final double labelFontSize = (screenWidth * 0.032).clamp(10.0, 13.0);
+    final double labelFontSize = (contentWidth * 0.032).clamp(10.0, 13.0);
     // Height for text area: Support up to 4 lines of text + vertical padding
     final double textAreaHeight =
         (labelFontSize * 1.3 * 4) + (isSmall ? 14 : 20);
@@ -722,7 +730,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                 Text(
                   'Categories',
                   style: TextStyle(
-                    fontSize: (screenWidth * 0.05).clamp(18.0, 24.0),
+                    fontSize: (contentWidth * 0.05).clamp(18.0, 24.0),
                     fontWeight: FontWeight.bold,
                     color: const Color(0xFF151D51),
                   ),
@@ -832,7 +840,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
               Text(
                 'Categories',
                 style: TextStyle(
-                  fontSize: (screenWidth * 0.05).clamp(18.0, 24.0),
+                  fontSize: (contentWidth * 0.05).clamp(18.0, 24.0),
                   fontWeight: FontWeight.bold,
                   color: const Color(0xFF151D51),
                 ),
@@ -960,6 +968,19 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
     );
   }
 
+  double _homeProductCardWidth(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final contentWidth = size.width > AppLayout.maxContentWidth
+        ? AppLayout.maxContentWidth
+        : size.width;
+    final columns = AppLayout.productColumns(
+      width: contentWidth,
+      shortestSide: size.shortestSide,
+    );
+    // Section padding is 16 on each side; this many cards fit in the row.
+    return (contentWidth - 32) / columns;
+  }
+
   Widget _buildLatestProductsSection() {
     return Consumer<HomepageProvider>(
       builder: (context, homeProvider, _) {
@@ -970,6 +991,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
             : latestProducts.isEmpty
             ? 90
             : 320;
+        final cardWidth = _homeProductCardWidth(context);
 
         return Container(
           padding: const EdgeInsets.all(16),
@@ -1018,7 +1040,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                                     'Latest product — description coming soon.',
                               );
                           return SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.47,
+                            width: cardWidth,
                             child: Padding(
                               padding: const EdgeInsets.only(right: 12),
                               child: ListingProductCard(
@@ -1166,6 +1188,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
             : saleProducts.isEmpty
             ? 90
             : 320;
+        final cardWidth = _homeProductCardWidth(context);
 
         return Container(
           padding: const EdgeInsets.all(16),
@@ -1214,7 +1237,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                                     'On sale — description coming soon.',
                               );
                           return SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.47,
+                            width: cardWidth,
                             child: Padding(
                               padding: const EdgeInsets.only(right: 12),
                               child: ListingProductCard(

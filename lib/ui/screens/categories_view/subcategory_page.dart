@@ -7,6 +7,7 @@ import '../../../data/services/homepage_service.dart';
 import '../../../core/network/network_checker.dart';
 import '../productlist_view/productlist.dart';
 import '../widget/app_state_view.dart';
+import '../../layout/app_layout.dart';
 
 class SubCategoryPage extends StatefulWidget {
   final int categoryId;
@@ -200,45 +201,47 @@ class _SubCategoryPageState extends State<SubCategoryPage> {
         iconTheme: const IconThemeData(color: Colors.black),
         elevation: 0,
       ),
-      body: RefreshIndicator.adaptive(
-        onRefresh: _onRefresh,
-        child: SafeArea(
-          child: CustomScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-              if (_isLoading)
-                const SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: AppStateView(state: AppViewState.loading),
-                )
-              else if (_errorMessage != null)
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: AppStateView(
-                    state: AppViewState.error,
-                    title: 'Failed to load subcategories',
-                    message: _errorMessage,
-                    primaryActionLabel: 'Retry',
-                    onPrimaryAction: _loadSubcategories,
+      body: AppLayout.constrainWidth(
+        child: RefreshIndicator.adaptive(
+          onRefresh: _onRefresh,
+          child: SafeArea(
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                if (_isLoading)
+                  const SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: AppStateView(state: AppViewState.loading),
+                  )
+                else if (_errorMessage != null)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: AppStateView(
+                      state: AppViewState.error,
+                      title: 'Failed to load subcategories',
+                      message: _errorMessage,
+                      primaryActionLabel: 'Retry',
+                      onPrimaryAction: _loadSubcategories,
+                    ),
+                  )
+                else if (_subcategories.isEmpty)
+                  const SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: AppStateView(
+                      state: AppViewState.empty,
+                      title: 'No subcategories available',
+                      message: 'Pull down to refresh and try again.',
+                    ),
+                  )
+                else
+                  SliverToBoxAdapter(
+                    child: Container(
+                      color: Colors.grey[50],
+                      child: _buildMainCategoryContainer(),
+                    ),
                   ),
-                )
-              else if (_subcategories.isEmpty)
-                const SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: AppStateView(
-                    state: AppViewState.empty,
-                    title: 'No subcategories available',
-                    message: 'Pull down to refresh and try again.',
-                  ),
-                )
-              else
-                SliverToBoxAdapter(
-                  child: Container(
-                    color: Colors.grey[50],
-                    child: _buildMainCategoryContainer(),
-                  ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -439,7 +442,8 @@ class _SubCategoryPageState extends State<SubCategoryPage> {
                             child: Text(
                               subcategory.name,
                               maxLines: 2,
-                              overflow: TextOverflow.clip,
+                              overflow: TextOverflow.ellipsis,
+                              softWrap: true,
                               style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
@@ -623,12 +627,16 @@ class _SubCategoryPageState extends State<SubCategoryPage> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: isSmall ? 13 : 15,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.3,
+            Flexible(
+              child: Text(
+                label,
+                overflow: TextOverflow.ellipsis,
+                softWrap: true,
+                style: TextStyle(
+                  fontSize: isSmall ? 13 : 15,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.3,
+                ),
               ),
             ),
             const SizedBox(width: 8),
@@ -700,7 +708,8 @@ class _SubCategoryPageState extends State<SubCategoryPage> {
                   child: Text(
                     childSub.name,
                     maxLines: 2,
-                    overflow: TextOverflow.clip,
+                    overflow: TextOverflow.ellipsis,
+                    softWrap: true,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 14,

@@ -63,15 +63,17 @@
   td.hours, th.hours { white-space: nowrap; text-align: right; }
   tfoot td { font-weight: 600; background: #F8F9FC; }
   .week { white-space: nowrap; font-weight: 600; color: var(--primary); }
+  .done { color: #1B7A3D; font-weight: 600; }
+  .pending { color: #8A6D00; font-weight: 600; }
 </style>
 </head>
 <body>
 <header>
   <h1>Automotion Plus – UI Plan, January 2027</h1>
-  <p>Remaining account screens and a chat bot sample · Android and iOS · 20 hours</p>
+  <p>Remaining account and support screens for tablet · Android and iOS · 20 hours</p>
 </header>
 <main>
-  <p class="note">December 2026 covers the shopping flow on tablet. This month covers account and order screens, plus a sample chat bot. The sample answers a few fixed questions only. It is not connected to live orders or the product catalogue.</p>
+  <p class="note">December 2026 covers the shopping flow on tablet (done): home, product list, search, detail, cart, checkout, payment. January covers account screens plus every remaining surface that still needs tablet width / wrap work. Same device rules: phones stay portrait-only; tablets use portrait and landscape. Use shared <code>AppLayout</code> (max width ~1100; product/category grids 2 / 3 / 4). Adapt existing screens only — no new <code>*_tablet.dart</code> files and no API changes. Chat bot is not in this plan.</p>
 
   <table>
     <thead>
@@ -80,48 +82,78 @@
         <th>Screen</th>
         <th>Work</th>
         <th class="hours">Hours</th>
+        <th>Status</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <td class="week">Week 1</td>
         <td>Login, signup, forgot password</td>
-        <td>Form fields sit in a tablet-width column. The action button stays visible when the keyboard is open, in portrait and landscape.</td>
+        <td>Sign-in, signup and forgot-password forms sit in the tablet max-width column. Primary actions stay pinned above the keyboard in portrait and landscape. Validation errors stay visible.</td>
         <td class="hours">4</td>
+        <td class="done">Done</td>
       </tr>
       <tr>
         <td class="week">Week 1</td>
-        <td>Categories</td>
-        <td>Grid uses 2 columns on a phone and 3–4 on a tablet. Tile text does not overflow.</td>
+        <td>Categories grid</td>
+        <td>All Categories grid: 2 columns on phone, 3 on tablet portrait, 4 on tablet landscape. Max width applied. Tile text uses two lines with ellipsis.</td>
         <td class="hours">2</td>
+        <td class="done">Done</td>
       </tr>
       <tr>
         <td class="week">Week 2</td>
         <td>Order success and wishlist</td>
-        <td>Order-placed buttons and wishlist cards use the same tablet width as the shopping flow and do not stretch edge to edge.</td>
+        <td>Order Placed and Wishlist use the shopping-flow max width. Buttons and labels wrap on a small phone and on tablet.</td>
         <td class="hours">3</td>
+        <td class="done">Done</td>
       </tr>
       <tr>
         <td class="week">Week 2</td>
         <td>Profile and my orders</td>
-        <td>Profile form, order list and order detail text wrap on a small iPhone and on a tablet.</td>
+        <td>Profile, Account Info, Edit Profile, My Orders and Order Details stay in the max-width column. Labels, totals and status text wrap or ellipsis.</td>
         <td class="hours">3</td>
+        <td class="done">Done</td>
       </tr>
       <tr>
-        <td class="week">Week 3–4</td>
-        <td>Chat bot sample</td>
-        <td>One chat screen with 5–6 fixed replies: find a product, where is my order, shipping, and contact. Works on phone and tablet. Not linked to the live order system.</td>
-        <td class="hours">8</td>
+        <td class="week">Week 3</td>
+        <td>Category children + drawer</td>
+        <td>Subcategory, child category and sub-child category pages use the same 2 / 3–4 column rules and max width as the categories grid. App drawer menu labels and rows do not overflow.</td>
+        <td class="hours">3</td>
+        <td class="done">Done</td>
+      </tr>
+      <tr>
+        <td class="week">Week 3</td>
+        <td>Manuals</td>
+        <td>Manuals menu, manuals list/download and PDF viewer stay within max width. Titles wrap. Viewer chrome stays usable in tablet portrait and landscape.</td>
+        <td class="hours">2</td>
+        <td class="done">Done</td>
+      </tr>
+      <tr>
+        <td class="week">Week 4</td>
+        <td>Trader screens</td>
+        <td>Trader dashboard, trader activation, trader upgrade flow and register trade user use the max-width column. Forms and buttons do not clip in landscape.</td>
+        <td class="hours">2</td>
+        <td class="done">Done</td>
+      </tr>
+      <tr>
+        <td class="week">Week 4</td>
+        <td>Contact and remaining extras</td>
+        <td>Contact / Call Us, Reset Password, order Tracking Info, Payment Failure, payment/CyberSource webviews, Splash, Addon detail and generic WebView: apply max width where the screen has its own layout; wrap text; no edge-to-edge stretch on tablet.</td>
+        <td class="hours">1</td>
+        <td class="done">Done</td>
       </tr>
     </tbody>
     <tfoot>
       <tr>
         <td colspan="3">Total</td>
         <td class="hours">20</td>
+        <td>Week 1–4 done (20 hrs)</td>
       </tr>
     </tfoot>
   </table>
 
+  <p class="note"><strong>Done (20/20 hrs):</strong> auth, categories (+ children), drawer, manuals, order/wishlist/profile/orders, trader screens, contact, reset password, tracking, payment failure/webviews, splash, addon detail, webview.<br>
+  <strong>Not in plan:</strong> chat bot sample.</p>
 </main>
 </body>
 </html>

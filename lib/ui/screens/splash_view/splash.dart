@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../services/storage_service.dart';
+import '../../layout/app_layout.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -43,15 +44,16 @@ class _SplashScreenState extends State<SplashScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFFFFFFF), // Use your app's primary color
       body: SafeArea(
-        child: Container(
-          width: double.infinity,
-          height: double.infinity,
-          decoration: const BoxDecoration(
-            color: Color(0xFFFFFFFF), // Use your app's primary color
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
+        child: AppLayout.constrainWidth(
+          child: Container(
+            width: double.infinity,
+            height: double.infinity,
+            decoration: const BoxDecoration(
+              color: Color(0xFFFFFFFF), // Use your app's primary color
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
               // Logo image
               Container(
                 width: 200,
@@ -66,20 +68,21 @@ class _SplashScreenState extends State<SplashScreen> {
               const SizedBox(height: 30),
               // Loading indicator
               const CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF151D51)),
               ),
               const SizedBox(height: 20),
               // Loading text
               const Text(
                 'Loading...',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: Color(0xFF151D51),
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
                 ),
               ),
             ],
           ),
+        ),
         ),
       ),
     );

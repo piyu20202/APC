@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../data/services/manuals_service.dart';
 import '../../../core/utils/logger.dart';
 import 'pdf_viewer_page.dart';
+import '../../layout/app_layout.dart';
 
 class ManualsListViewPage extends StatefulWidget {
   final String type;
@@ -133,6 +134,9 @@ class _ManualsListViewPageState extends State<ManualsListViewPage> {
         ),
         title: Text(
           currentTitle,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          softWrap: true,
           style: const TextStyle(
             color: Colors.black,
             fontSize: 18,
@@ -154,24 +158,25 @@ class _ManualsListViewPageState extends State<ManualsListViewPage> {
             ),
         ],
       ),
-      body: isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : Column(
-              children: [
-                // File list
-                Expanded(
-                  child: currentList.isEmpty 
-                    ? const Center(child: Text('No content found'))
-                    : ListView.builder(
-                    itemCount: currentList.length,
-                    itemBuilder: (context, index) {
-                      final item = currentList[index];
-                      return _buildListItem(item, index);
-                    },
+      body: AppLayout.constrainWidth(
+        child: isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : Column(
+                children: [
+                  Expanded(
+                    child: currentList.isEmpty
+                        ? const Center(child: Text('No content found'))
+                        : ListView.builder(
+                            itemCount: currentList.length,
+                            itemBuilder: (context, index) {
+                              final item = currentList[index];
+                              return _buildListItem(item, index);
+                            },
+                          ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
+      ),
     );
   }
 
@@ -188,6 +193,9 @@ class _ManualsListViewPageState extends State<ManualsListViewPage> {
             : const Icon(Icons.picture_as_pdf, color: Colors.red, size: 32),
         title: Text(
           item.name,
+          softWrap: true,
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
           style: const TextStyle(
             color: Colors.black,
             fontSize: 16,

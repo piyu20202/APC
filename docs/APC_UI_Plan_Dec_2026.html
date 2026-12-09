@@ -63,6 +63,8 @@
   td.hours, th.hours { white-space: nowrap; text-align: right; }
   tfoot td { font-weight: 600; background: #F8F9FC; }
   .week { white-space: nowrap; font-weight: 600; color: var(--primary); }
+  .done { color: #1B7A3D; font-weight: 600; }
+  .pending { color: #8A6D00; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -71,7 +73,7 @@
   <p>Tablet support for the shopping flow · Android and iOS · 20 hours</p>
 </header>
 <main>
-  <p class="note">This month covers the shopping flow only: home, product list, search, product detail, cart, checkout and payment. The app currently stays in portrait. Tablet portrait and landscape will be enabled for these screens. Login, profile, orders and the chat sample are January 2027.</p>
+  <p class="note">This month covers the shopping flow only: home, product list, search, product detail, cart, checkout and payment. Phones stay portrait-only with the current layout. Tablets run in portrait and landscape like the Amazon shopping app (no orientation lock on tablet). Account screens and remaining tablet surfaces (drawer, manuals, trader, contact, etc.) are January 2027.</p>
 
   <table>
     <thead>
@@ -80,61 +82,70 @@
         <th>Screen</th>
         <th>Work</th>
         <th class="hours">Hours</th>
+        <th>Status</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <td class="week">Week 1</td>
         <td>App-wide</td>
-        <td>Remove the portrait-only lock so a tablet can use portrait and landscape. Set a maximum content width so layouts do not stretch on a large screen.</td>
+        <td>Keep phone portrait-only. Unlock portrait and landscape on tablet only, like Amazon. Set a maximum content width of about 1100 so layouts do not stretch edge to edge.</td>
         <td class="hours">4</td>
+        <td class="done">Done</td>
       </tr>
       <tr>
         <td class="week">Week 1</td>
         <td>Home</td>
-        <td>Use 2–3 product columns on a tablet and 1–2 on a phone. Text must not be cut off.</td>
+        <td>Phone stays at 2 columns. Tablet portrait uses 3 columns. Tablet landscape uses 4. Text must not be cut off.</td>
         <td class="hours">3</td>
+        <td class="done">Done</td>
       </tr>
       <tr>
         <td class="week">Week 2</td>
         <td>Product list and search</td>
-        <td>Phone grid stays at 2 columns. Tablet uses 3–4. Search bar and filters stay inside the screen width.</td>
+        <td>Phone grid stays at 2 columns. Tablet portrait uses 3. Tablet landscape uses 4. Search bar and filters stay inside the screen width.</td>
         <td class="hours">4</td>
+        <td class="done">Done</td>
       </tr>
       <tr>
         <td class="week">Week 2</td>
         <td>Product detail</td>
-        <td>Image, price and add-to-cart stay on screen in tablet portrait and landscape.</td>
+        <td>Portrait stacks the photo above price and Add to Cart. Landscape puts the photo on one side and price plus Add to Cart on the other.</td>
         <td class="hours">3</td>
+        <td class="done">Done</td>
       </tr>
       <tr>
         <td class="week">Week 3</td>
         <td>Cart and checkout</td>
-        <td>Totals and form fields wrap on a small iPhone and on a tablet. Mobile, landline and postcode fields are not cut off.</td>
+        <td>Totals and form fields stay within the max width. They wrap on a small iPhone and on a tablet. Mobile, landline and postcode fields are not clipped in landscape.</td>
         <td class="hours">3</td>
+        <td class="done">Done</td>
       </tr>
       <tr>
         <td class="week">Week 3</td>
         <td>Payment</td>
-        <td>Price details stay inside the card in portrait and landscape.</td>
+        <td>Price details stay inside the card and within the max width in portrait and landscape. Fields must not clip.</td>
         <td class="hours">2</td>
+        <td class="done">Done</td>
       </tr>
       <tr>
         <td class="week">Week 4</td>
         <td>Test</td>
         <td>Check one Android phone, one Android tablet, one small iPhone and one iPad, in portrait and landscape.</td>
         <td class="hours">1</td>
+        <td class="done">Done</td>
       </tr>
     </tbody>
     <tfoot>
       <tr>
         <td colspan="3">Total</td>
         <td class="hours">20</td>
+        <td>Week 1–4 done (20 hrs)</td>
       </tr>
     </tfoot>
   </table>
 
-  <p class="note">Not in December: login, signup, categories, wishlist, profile, my orders, drawer, manuals, trader screens, and the chat bot sample.</p>
+  <p class="note">Not in December: login, signup, categories, wishlist, profile, my orders, drawer, manuals, trader screens, contact, and related extras — see January 2027 plan. Chat bot is not planned.</p>
 </main>
 </body>
 </html>

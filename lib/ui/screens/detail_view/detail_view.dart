@@ -27,6 +27,7 @@ import '../widget/cart_feedback_overlay.dart';
 import 'get_more_info_modal.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import '../../../core/utils/external_link_launcher.dart';
+import '../../layout/app_layout.dart';
 
 class DetailView extends StatefulWidget {
   final int productId;
@@ -1547,39 +1548,8 @@ class _DetailViewState extends State<DetailView> {
           else if (_product == null && !_isLoading)
             const Center(child: Text('Product not found'))
           else if (_product != null)
-            SingleChildScrollView(
-              controller: _scrollController,
-              physics: const ClampingScrollPhysics(),
-              padding: const EdgeInsets.only(bottom: 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Product Images Section
-                  _buildProductImagesSection(),
-
-                  // Product Details
-                  _buildProductDetails(),
-
-                  if (_isKitProduct && !_isSpecialQuoteProduct) ...[
-                    _buildKitIncludes(),
-                    _buildCustomiseYourKit(),
-                    if (_shouldShowUpgradesSection)
-                      _buildUpgrades(key: _upgradeAddonKey),
-                    if (_addonProducts.isNotEmpty)
-                      _buildAddOnItems(
-                        key: _shouldShowUpgradesSection
-                            ? null
-                            : _upgradeAddonKey,
-                      ),
-                  ],
-
-                  // Product Information section
-                  _buildProductInformation(),
-
-                  // Footer content moved into scrollable area
-                  _buildScrollableFooter(),
-                ],
-              ),
+            AppLayout.constrainWidth(
+              child: _buildProductPageBody(),
             ),
 
           // ── Loading overlay ────────────────────────────────────────────────
@@ -1613,6 +1583,66 @@ class _DetailViewState extends State<DetailView> {
             ),
         ],
       ),
+    );
+  }
+
+  /// Portrait: image above details. Tablet landscape: image | details.
+  Widget _buildProductPageBody() {
+    final size = MediaQuery.sizeOf(context);
+    final landscape = AppLayout.isTabletLandscape(size);
+
+    final details = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildProductDetails(),
+        if (_isKitProduct && !_isSpecialQuoteProduct) ...[
+          _buildKitIncludes(),
+          _buildCustomiseYourKit(),
+          if (_shouldShowUpgradesSection)
+            _buildUpgrades(key: _upgradeAddonKey),
+          if (_addonProducts.isNotEmpty)
+            _buildAddOnItems(
+              key: _shouldShowUpgradesSection ? null : _upgradeAddonKey,
+            ),
+        ],
+        _buildProductInformation(),
+        _buildScrollableFooter(),
+      ],
+    );
+
+    if (!landscape) {
+      return SingleChildScrollView(
+        controller: _scrollController,
+        physics: const ClampingScrollPhysics(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildProductImagesSection(),
+            details,
+          ],
+        ),
+      );
+    }
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          flex: 5,
+          child: SingleChildScrollView(
+            physics: const ClampingScrollPhysics(),
+            child: _buildProductImagesSection(),
+          ),
+        ),
+        Expanded(
+          flex: 5,
+          child: SingleChildScrollView(
+            controller: _scrollController,
+            physics: const ClampingScrollPhysics(),
+            child: details,
+          ),
+        ),
+      ],
     );
   }
 

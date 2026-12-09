@@ -4,6 +4,7 @@ import '../../../core/utils/external_link_launcher.dart';
 import '../../../data/models/settings_model.dart';
 import '../../../services/storage_service.dart';
 import '../drawer_view/drawer.dart';
+import '../../layout/app_layout.dart';
 
 const _moorabbinAddress = '53 cochranes rd, moorabbin vic 3189, australia';
 const _brisbaneAddress = 'unit 2/2 commercial dr, shailer park qld 4128';
@@ -290,7 +291,9 @@ class _CallUsPageState extends State<CallUsPage>
         drawer: const AppDrawer(),
         appBar: _buildAppBar(),
         backgroundColor: Colors.grey[50],
-        body: SingleChildScrollView(child: _buildCallUsHeader()),
+        body: AppLayout.constrainWidth(
+          child: SingleChildScrollView(child: _buildCallUsHeader()),
+        ),
       );
     }
 
@@ -298,7 +301,8 @@ class _CallUsPageState extends State<CallUsPage>
       drawer: const AppDrawer(),
       appBar: _buildAppBar(),
       backgroundColor: Colors.grey[50],
-      body: NestedScrollView(
+      body: AppLayout.constrainWidth(
+        child: NestedScrollView(
         headerSliverBuilder: (context, innerBoxIsScrolled) => [
           SliverToBoxAdapter(child: _buildCallUsHeader()),
           SliverPersistentHeader(
@@ -336,6 +340,7 @@ class _CallUsPageState extends State<CallUsPage>
               )
               .toList(),
         ),
+      ),
       ),
     );
   }

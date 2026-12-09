@@ -1,0 +1,67 @@
+---
+description: Strict rules for migrating the production Flutter app to Kotlin Multiplatform (Compose + SwiftUI) with exact UI and API preservation.
+globs:
+alwaysApply: true
+---
+
+# PROJECT RULES – FLUTTER TO KOTLIN MULTIPLATFORM MIGRATION
+
+## 1. Core Mandate
+- Existing production Flutter code is the **single source of truth** for UI, theme, assets, business rules, and API contracts.
+- **Change the technology stack, NOT the visual design, UX flows, business logic, or backend API contracts.**
+- Never delete, overwrite, or break existing Flutter files; keep the Flutter app buildable throughout migration on separate Git branches/commits.
+
+## 2. Strict UI & Asset Preservation (Highest Priority)
+- **Never redesign, modernize, or simplify** any screen or component.
+- Preserve exact values from Flutter: theme, color scheme, font families/files, weights, sizes, line heights, letter spacing, padding, margins, spacing, border radii, borders, shadows/elevation, buttons, inputs, cards, dialogs, bottom sheets, app bars, bottom navigation, splash screens, animations, loading/empty/error states, and navigation flows.
+- Reuse exact Flutter fonts, icons, SVGs, images, and logos—never substitute third-party icons, stock images, or generated graphics.
+- Customize Jetpack Compose (Material 3) and SwiftUI components to match Flutter visually—never leave default M3 or SwiftUI styling when it differs from Flutter.
+
+## 3. Native Platform Experience (Without Visual Redesign)
+- **Android (Jetpack Compose):** System back button/gesture, edge-to-edge system bars, IME/keyboard handling, Android lifecycle, native permissions/file pickers, TalkBack accessibility.
+- **iOS (SwiftUI):** `NavigationStack`, native swipe-back gesture, safe area handling, iOS keyboard/focus handling, iOS lifecycle, native permissions/file pickers, VoiceOver accessibility.
+- Never force Android UX patterns onto iOS or vice versa.
+
+## 4. Approved Technology Stack
+- **Shared (`shared/commonMain`):** Kotlin Multiplatform, Coroutines, `Flow`/`StateFlow`/`SharedFlow`, Ktor Client, Kotlinx Serialization, Koin DI, Clean Architecture + MVVM + Repository pattern, SKIE (or clean Swift Flow wrappers).
+- **Android (`composeApp`):** Kotlin, Jetpack Compose, Material 3, AndroidX Lifecycle ViewModel, Coil 3.
+- **iOS (`iosApp`):** Swift, SwiftUI, native iOS navigation, thin Swift presentation wrappers.
+- **Storage & Security:** Room Multiplatform (when relational DB is needed), Multiplatform Settings (preferences), Android Keystore-backed storage, iOS Keychain.
+- Use stable, mutually compatible versions in `gradle/libs.versions.toml`; avoid unnecessary dependencies.
+
+## 5. Architecture & State Management
+- Separate **Presentation**, **Domain** (models, repository interfaces, use cases), **Data** (Ktor remote sources, Room/Settings local sources, DTOs, mappers, repository implementations), and **Platform** layers.
+- Keep business logic, validation, and immutable `UiState` (`StateFlow`) + one-time events (`SharedFlow`) in `shared` so Android and iOS share state transitions.
+- Wrap shared state holders in `AndroidX ViewModel` (`collectAsStateWithLifecycle`) on Android and SwiftUI-compatible adapters on iOS—never leak Android ViewModel APIs into SwiftUI.
+- Explicitly model `Loading`, `Success`, `Empty`, `Error`, field validation, session expiration, cancellation, and duplicate-request prevention.
+- Avoid API calls in UI, god classes, giant ViewModels, circular dependencies, or invented business logic.
+
+## 6. Folder Structure
+Organize by feature without empty folders or unnecessary modules:
+- `shared/src/commonMain/.../` → `core/` (`network`, `database`, `security`, `storage`, `error`, `di`), `domain/` (`model`, `repository`, `usecase`), `data/` (`remote`, `local`, `dto`, `mapper`, `repository`), `features/<feature>/`
+- `shared/src/androidMain/` & `shared/src/iosMain/` → platform implementations
+- `composeApp/.../` → `navigation/`, `theme/`, `components/`, `features/`
+- `iosApp/iosApp/` → `App/`, `Navigation/`, `Theme/`, `Components/`, `Features/`
+- `visual-tests/` → `flutter-reference/`, `android/`, `ios/`, `comparison/`
+- `docs/migration/` → migration audit and tracking docs
+
+## 7. API & Security Rules
+- Preserve exact Flutter base URLs, endpoints, HTTP methods, headers, query params, request/response schemas, auth/refresh token lifecycle, multipart uploads, pagination, and error handling.
+- Never modify backend APIs without explicit approval, never invent endpoints, and never ship dummy/mock data in production paths.
+- Never hardcode credentials or store plaintext passwords; store tokens in Keystore/Keychain; use HTTPS; redact tokens/PII from logs; clear sensitive data on logout.
+
+## 8. Mobile & Tablet Responsiveness
+- Support Android phones, Android tablets, iPhones, and iPads in portrait and supported landscape modes.
+- Mirror Flutter responsive breakpoints via Compose `WindowSizeClass` and SwiftUI `SizeClass` / `GeometryReader`.
+- Prevent text overflow, clipping, broken dialogs, or rigid fixed dimensions that fail on tablets.
+
+## 9. Testing & Visual Verification
+- **Testing:** Write unit, repository, use case, serialization, validation, and auth tests in `commonTest`, plus Compose/ViewModel/navigation tests on Android and SwiftUI/navigation/integration tests on iOS. Never claim tests passed unless actually executed.
+- **Visual Regression:** Capture Flutter reference screenshots, implement Compose & SwiftUI screens, capture screenshots on both, and compare/fix typography, spacing, colors, and alignment before marking any screen complete.
+
+## 10. Cursor Execution & Documentation Workflow
+1. Always read `docs/migration/MIGRATION_PROGRESS.md` and `docs/migration/FLUTTER_TO_KMP_MAPPING.md` before starting work.
+2. Migrate **one feature at a time**—never rewrite the whole project in one pass.
+3. Inspect the actual Flutter source code before coding; ask when business logic or API behavior is unclear.
+4. Keep all 7 documents in `docs/migration/` updated after every milestone:
+   - `FLUTTER_PROJECT_AUDIT.md`, `UI_DESIGN_SYSTEM.md`, `API_INVENTORY.md`, `FEATURE_INVENTORY.md`, `KMP_MIGRATION_PLAN.md`, `FLUTTER_TO_KMP_MAPPING.md`, `MIGRATION_PROGRESS.md`

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:apcproject/services/storage_service.dart';
 import 'package:apcproject/ui/screens/profile_page/myorder.dart';
 import 'package:apcproject/main_navigation.dart';
+import 'package:apcproject/ui/layout/app_layout.dart';
 
 class PaymentFailureScreen extends StatefulWidget {
   final bool isPayLater;
@@ -79,12 +80,13 @@ class _PaymentFailureScreenState extends State<PaymentFailureScreen> {
           if (didPop) return;
           _navigateToHome();
         },
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
+        child: AppLayout.constrainWidth(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24.0),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
                 const Icon(
                   Icons.error_outline,
                   color: Colors.red,
@@ -93,6 +95,7 @@ class _PaymentFailureScreenState extends State<PaymentFailureScreen> {
                 const SizedBox(height: 24),
                 const Text(
                   'Transaction Failed',
+                  softWrap: true,
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
@@ -103,6 +106,7 @@ class _PaymentFailureScreenState extends State<PaymentFailureScreen> {
                 const SizedBox(height: 12),
                 Text(
                   'Your payment could not be verified by our server.',
+                  softWrap: true,
                   style: TextStyle(
                     fontSize: 15,
                     color: Colors.grey[600],
@@ -169,6 +173,7 @@ class _PaymentFailureScreenState extends State<PaymentFailureScreen> {
             ),
           ),
         ),
+        ),
       ),
     );
   }
@@ -179,6 +184,7 @@ class _PaymentFailureScreenState extends State<PaymentFailureScreen> {
       children: [
         Text(
           label,
+          softWrap: true,
           style: const TextStyle(
             fontSize: 12,
             color: Colors.grey,

@@ -1,0 +1,125 @@
+# CURSOR MASTER PROMPT
+## Production Flutter to Kotlin Multiplatform (KMP) Migration
+**Exact UI Preservation | Native Android (Jetpack Compose) | Native iOS (SwiftUI) | Mobile & Tablet**
+
+Act as a Senior Kotlin Multiplatform Architect, Senior Android Engineer, Senior iOS Engineer, and Software Migration Engineer.
+
+I have an existing production Flutter application with complete UI, theme, custom fonts, reusable widgets, API integrations, authentication, navigation, and business logic. Migrate this application to Kotlin Multiplatform (KMP) while preserving the existing Flutter UI and business behavior faithfully.
+
+---
+
+## 1. Core Technology Stack
+Use stable, mutually compatible dependency versions managed via Gradle Version Catalog (`gradle/libs.versions.toml`):
+
+### Shared Module (`shared/commonMain`)
+- Kotlin Multiplatform
+- Kotlin Coroutines & `Flow` / `StateFlow` / `SharedFlow`
+- Ktor Client + Kotlinx Serialization
+- Koin Dependency Injection
+- Clean Architecture + MVVM (Use Cases, Repositories, Models/DTOs, Shared State Holders / ViewModels)
+- SKIE (or typed Flow/StateFlow wrappers) for clean Swift interop
+
+### Storage & Security
+- Room Multiplatform (when a relational local database is needed)
+- Multiplatform Settings (non-sensitive key-value preferences)
+- Android Keystore-backed secure storage (`expect`/`actual` or platform interface)
+- iOS Keychain (`expect`/`actual` or platform interface)
+
+### Android App (`composeApp`)
+- Kotlin + Jetpack Compose + Material 3 (heavily customized to match Flutter UI)
+- AndroidX Lifecycle / ViewModel integration & Native Android Navigation
+- Coil 3 for image loading
+
+### iOS App (`iosApp`)
+- Swift + SwiftUI (customized to match Flutter UI)
+- Native iOS Navigation (`NavigationStack`) & SwiftUI lifecycle integration
+- Thin Swift presentation wrappers observing shared `StateFlow` state
+
+---
+
+## 2. Strict UI Preservation Rules (Highest Priority)
+The existing Flutter application is the **single source of truth** for all visual and behavioral decisions. Do NOT redesign, modernize, simplify, or approximate the UI.
+
+Preserve exactly:
+- Theme, primary/secondary/surface/background/error colors, and color states
+- Font families, font files, weights, sizes, line heights, letter spacing, alignment, and overflow rules
+- Spacing, padding, margins, aspect ratios, widths, and heights
+- Border radii, border widths/colors, shadows, and elevation
+- Buttons, inputs, validation states, cards, dialogs, bottom sheets, snackbars/toasts
+- App bars, bottom navigation bars, drawers, tabs, and splash screens
+- Icons, vector graphics, image assets, and app logos (reuse exact assets—never substitute)
+- Screen layouts, widget hierarchy, animations, transitions, loading indicators, empty states, and error states
+
+### Native Behavior Without Redesign
+- Keep visual appearance identical to Flutter across Android and iOS, while respecting native platform interactions:
+  - Android: system back gesture/button, edge-to-edge system bars, IME/keyboard insets, native permissions/file picker, TalkBack accessibility.
+  - iOS: swipe-back navigation gesture, safe area insets, iOS keyboard avoidance, native permissions/file picker, VoiceOver accessibility.
+
+---
+
+## 3. Mandatory Phase 1: Complete Flutter Audit (Read-Only Analysis)
+Before writing any KMP, Android, or iOS code, inspect the actual Flutter source code (never guess from filenames alone).
+
+Analyze:
+1. Folder structure & `pubspec.yaml` dependencies/assets
+2. Every screen, route, and navigation guard/flow
+3. Reusable widgets — tag each as **Standard** or **High-Risk Custom** (e.g., `CustomPainter`, bespoke animations, complex `LayoutBuilder` rules)
+4. `ThemeData`, `ColorScheme`, `TextTheme`, custom extensions, and asset/font declarations
+5. State management, validation rules, and error handling
+6. API services, base URLs, endpoints, headers, auth/refresh token lifecycle, multipart uploads, and pagination
+7. Local storage, database schemas, secure storage, permissions, notifications, and platform channels
+
+Generate these 7 Markdown documents in `docs/migration/` with **exact Flutter file paths and symbol citations**:
+1. `FLUTTER_PROJECT_AUDIT.md`
+2. `UI_DESIGN_SYSTEM.md`
+3. `API_INVENTORY.md`
+4. `FEATURE_INVENTORY.md`
+5. `KMP_MIGRATION_PLAN.md`
+6. `FLUTTER_TO_KMP_MAPPING.md`
+7. `MIGRATION_PROGRESS.md`
+
+---
+
+## 4. Centralized Design System Extraction
+Extract exact values from Flutter into a shared specification and mirror them 1:1 in Compose and SwiftUI:
+- `design-system/`: `colors`, `typography`, `spacing`, `dimensions`, `shapes`, `shadows`, `icons`, `assets`
+- Bundle the exact `.ttf`/`.otf` font files and image/vector assets into both Android (`res/font`, `res/drawable`) and iOS (`Resources`, `Assets.xcassets`).
+- Do not rely on default Material 3 or default SwiftUI component styling when it differs from Flutter.
+
+---
+
+## 5. Target Project Architecture
+Adjust modules to match actual project complexity without unnecessary boilerplate:
+
+```text
+kmp-app/
+├── shared/
+│   └── src/
+│       ├── commonMain/kotlin/com/company/app/
+│       │   ├── core/        # network, database, security, storage, error, utils, di
+│       │   ├── domain/      # model, repository, usecase
+│       │   ├── data/        # remote, local, dto, mapper, repository
+│       │   └── features/    # feature-scoped state holders, viewmodels, states, events
+│       ├── androidMain/     # Keystore, Room builder, platform drivers
+│       ├── iosMain/         # Keychain, Room builder, Koin init, Swift bridges
+│       └── commonTest/
+├── composeApp/
+│   └── src/androidMain/kotlin/com/company/app/
+│       ├── navigation/
+│       ├── theme/           # Exact Compose design tokens
+│       ├── components/      # Custom Compose equivalents of Flutter widgets
+│       └── features/
+├── iosApp/iosApp/
+│   ├── App/
+│   ├── Navigation/
+│   ├── Theme/               # Exact SwiftUI design tokens
+│   ├── Components/          # Custom SwiftUI equivalents of Flutter widgets
+│   └── Features/
+├── visual-tests/
+│   ├── flutter-reference/
+│   ├── android/
+│   ├── ios/
+│   └── comparison/
+├── docs/migration/
+├── gradle/libs.versions.toml
+└── settings.gradle.kts

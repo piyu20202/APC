@@ -5,7 +5,6 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'services/analytics_service.dart';
 import 'providers/auth_provider.dart';
@@ -19,6 +18,7 @@ import 'ui/screens/signin_view/signin.dart';
 import 'ui/screens/signup_view/signup_new.dart';
 import 'main_navigation.dart';
 import 'services/route_observer.dart';
+import 'ui/layout/app_layout.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -42,9 +42,8 @@ void main() async {
     return true;
   };
 
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-  ]);
+  // Phone: portrait only. Tablet: portrait + landscape (Amazon-style).
+  await AppLayout.applyPreferredOrientations();
   runApp(const MyApp());
 }
 
@@ -76,6 +75,9 @@ class MyApp extends StatelessWidget {
                   maxScaleFactor: 1.1,
                 )
               : mediaQuery.textScaler;
+
+          // Re-apply if MediaQuery size differs from the boot estimate (e.g. foldable).
+          AppLayout.applyPreferredOrientations(mediaQuery.size);
 
           return MediaQuery(
             data: mediaQuery.copyWith(textScaler: clampedScaler),
