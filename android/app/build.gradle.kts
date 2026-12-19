@@ -1,6 +1,7 @@
 import java.io.FileInputStream
 import java.util.Properties
 import org.gradle.api.GradleException
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("com.android.application")
@@ -20,10 +21,6 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
-    }
-
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_11.toString()
     }
 
     val keystoreProperties = Properties()
@@ -49,7 +46,7 @@ android {
         applicationId = "com.apc.automotionplus"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = 23  // Required for pay_android plugin
+        minSdk = 24  // firebase_ai requires 24+ (also covers pay_android)
         // Play requires target API 36 by Aug 31, 2026. Pin explicitly (Flutter 3.32 defaults to 35).
         targetSdk = 36
         versionCode = flutter.versionCode
@@ -82,6 +79,12 @@ android {
 
 dependencies {
     implementation("androidx.activity:activity-ktx:1.9.1")
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_11)
+    }
 }
 
 flutter {

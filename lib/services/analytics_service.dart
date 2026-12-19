@@ -263,4 +263,28 @@ class AnalyticsService {
         : 'retail';
     await _analytics.setUserProperty(name: 'user_type', value: type);
   });
+
+  /// AI demo analytics. Never pass PII or free-form prompt text.
+  static Future<void> logAiEvent(
+    String name, {
+    Map<String, Object>? parameters,
+  }) =>
+      _safe(() async {
+        final safe = <String, Object>{};
+        if (parameters != null) {
+          for (final entry in parameters.entries) {
+            final value = entry.value;
+            if (value is String) {
+              final clipped = _clip(value);
+              if (clipped != null) safe[entry.key] = clipped;
+            } else if (value is num || value is bool) {
+              safe[entry.key] = value;
+            }
+          }
+        }
+        await _analytics.logEvent(
+          name: name.length > 40 ? name.substring(0, 40) : name,
+          parameters: safe.isEmpty ? null : safe,
+        );
+      });
 }

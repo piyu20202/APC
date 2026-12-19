@@ -19,11 +19,13 @@ import 'ui/screens/signup_view/signup_new.dart';
 import 'main_navigation.dart';
 import 'services/route_observer.dart';
 import 'ui/layout/app_layout.dart';
+import 'features/ai_assistant/config/ai_bootstrap.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Firebase.initializeApp();
+  await AiBootstrap.init();
   await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
     AnalyticsService.collectionEnabled,
   );

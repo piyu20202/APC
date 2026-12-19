@@ -7,6 +7,7 @@ import '../../../services/analytics_service.dart';
 import '../../../services/navigation_service.dart';
 import '../drawer_view/drawer.dart';
 import '../../layout/app_layout.dart';
+import '../../../features/ai_assistant/presentation/screens/ai_assistant_screen.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -265,6 +266,19 @@ class _SearchScreenState extends State<SearchScreen> {
         backgroundColor: const Color(0xFFF2F0EF),
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.black),
+        actions: [
+          IconButton(
+            tooltip: 'AI Assistant',
+            icon: const Icon(Icons.auto_awesome),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const AiAssistantScreen(),
+                ),
+              );
+            },
+          ),
+        ],
       ),
       body: AppLayout.constrainWidth(
         child: Column(

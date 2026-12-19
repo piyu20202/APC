@@ -27,6 +27,7 @@ import '../webview_view/webview_page.dart';
 import '../../../services/custom_menu_service.dart';
 import '../../widgets/content_loading_overlay.dart';
 import '../../layout/app_layout.dart';
+import '../../../features/ai_assistant/presentation/screens/ai_assistant_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final VoidCallback? onSearchTap;
@@ -369,6 +370,19 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
             titleSpacing: 0,
             centerTitle: false,
             iconTheme: const IconThemeData(color: Colors.black),
+            actions: [
+              IconButton(
+                tooltip: 'AI Assistant',
+                icon: const Icon(Icons.auto_awesome),
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const AiAssistantScreen(),
+                    ),
+                  );
+                },
+              ),
+            ],
           ),
           backgroundColor: Colors.grey[50],
           body: Stack(
